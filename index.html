@@ -204,6 +204,7 @@ input:focus,textarea:focus {border-color:var(--cyan)}
 .back-btn {margin-bottom:14px}
 .form-divider {border-top:1px solid var(--line);margin:20px 0}
 .footer {
+  position:relative;
   color:#718397;
   text-align:center;
   font-size:10px;
@@ -216,6 +217,44 @@ input:focus,textarea:focus {border-color:var(--cyan)}
   font-size:12px;
   font-weight:700;
 }
+.owner-lock {
+  display:block;
+  margin:8px 0 0 auto;
+  width:44px;
+  height:44px;
+  background:transparent;
+  border:0;
+  color:#718397;
+  opacity:.65;
+  font-size:17px;
+}
+.owner-lock:hover {opacity:1}
+.modal {
+  position:fixed;
+  inset:0;
+  background:#050b14d9;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:100;
+}
+.modal-box {
+  width:100%;
+  max-width:350px;
+  background:#192432;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px;
+}
+.modal-box .primary {width:100%}
+.modal-close {
+  background:transparent;
+  border:0;
+  color:var(--muted);
+  font-size:20px;
+}
+#addArea {scroll-margin-top:85px}
 @media(min-width:600px) {
   .container {padding:26px 16px 30px}
   .actions {grid-template-columns:1fr 1fr}
@@ -236,7 +275,12 @@ input:focus,textarea:focus {border-color:var(--cyan)}
 
 <main class="container">
 
-<section id="loginScreen" class="panel">
+<div id="loadingScreen" class="panel empty" data-i18n="loading">
+  Caricamento...
+</div>
+
+<section id="loginScreen" class="panel hidden">
+
   <h2 data-i18n="accessTitle">ACCESSO</h2>
   <p class="subtitle" data-i18n="accessSubtitle">Seleziona il tuo profilo</p>
 
@@ -248,22 +292,21 @@ input:focus,textarea:focus {border-color:var(--cyan)}
   <div id="passwordArea" class="hidden" style="margin-top:20px">
 
     <div class="field">
-      <label for="adminEmail" data-i18n="emailLabel">Email</label>
-      <input id="adminEmail" type="email" autocomplete="username">
-    </div>
-
-    <div class="field">
       <label for="adminPassword" data-i18n="passwordLabel">Password amministratore</label>
       <input id="adminPassword" type="password" autocomplete="current-password">
     </div>
 
     <button id="loginButton" class="primary" onclick="loginAdmin()" data-i18n="enterButton">ACCEDI</button>
+
     <div class="message" id="loginMessage"></div>
   </div>
+
 </section>
 
 <section id="homeScreen" class="hidden">
+
   <div class="panel">
+
     <div class="toolbar">
       <h2 data-i18n="chooseSection">SELEZIONA UNA SEZIONE</h2>
       <button class="secondary" onclick="logout()" data-i18n="exitButton">ESCI</button>
@@ -293,6 +336,7 @@ input:focus,textarea:focus {border-color:var(--cyan)}
 
     </div>
   </div>
+
 </section>
 
 <section id="contentScreen" class="hidden">
@@ -300,12 +344,13 @@ input:focus,textarea:focus {border-color:var(--cyan)}
   <button class="secondary back-btn" onclick="goHome()" data-i18n="backButton">← INDIETRO</button>
 
   <div class="panel">
+
     <div class="toolbar">
       <h2 id="sectionHeading"></h2>
       <span id="roleLabel" class="subtitle" style="margin:0"></span>
     </div>
 
-    <div id="searchArea" class="search-panel hidden">
+    <div id="searchArea" class="search-panel">
       <div class="field" style="margin:0">
         <label for="searchInput" data-i18n="searchLabel">CERCA POSIZIONE</label>
         <input id="searchInput" type="search"
@@ -318,7 +363,7 @@ input:focus,textarea:focus {border-color:var(--cyan)}
 
       <div class="form-divider"></div>
 
-      <h2 data-i18n="addTitle">AGGIUNGI UNA NUOVA POSIZIONE</h2>
+      <h2 id="formTitle" data-i18n="addTitle">AGGIUNGI UNA NUOVA POSIZIONE</h2>
 
       <div class="field">
         <label for="placeName" data-i18n="nameLabel">Nome / Azienda</label>
@@ -350,6 +395,7 @@ input:focus,textarea:focus {border-color:var(--cyan)}
       </div>
 
       <div class="field">
+
         <label data-i18n="coordinatesLabel">Coordinate GPS</label>
 
         <div class="coordinates">
@@ -359,16 +405,23 @@ input:focus,textarea:focus {border-color:var(--cyan)}
           <input id="placeLng" type="number" step="any"
             data-i18n-placeholder="longitudePlaceholder">
         </div>
+
       </div>
 
       <div class="actions">
+
         <button class="secondary" onclick="getCurrentLocation()" data-i18n="gpsButton">USA LA MIA POSIZIONE</button>
+
         <button id="saveButton" class="primary" onclick="addLocation()" data-i18n="saveButton">SALVA POSIZIONE</button>
+
         <button id="cancelEdit" class="secondary hidden" onclick="clearForm()" data-i18n="cancelButton">ANNULLA</button>
+
       </div>
 
       <div class="message" id="formMessage"></div>
+
     </div>
+
   </div>
 
   <div id="locationsList"></div>
@@ -376,11 +429,46 @@ input:focus,textarea:focus {border-color:var(--cyan)}
 </section>
 
 <footer class="footer">
+
   BISARCISTY UA · DRIVER COMMUNITY
+
   <div class="developer">Developed by Bondar Denis · 2026</div>
+
+  <button id="ownerLock" class="owner-lock hidden"
+    aria-label="Super Admin"
+    onclick="openOwnerLogin()">🔒</button>
+
 </footer>
 
 </main>
+
+<div id="ownerModal" class="modal hidden">
+
+  <div class="modal-box">
+
+    <div class="toolbar">
+      <h2>SUPER ADMIN</h2>
+      <button class="modal-close" onclick="closeOwnerLogin()">✕</button>
+    </div>
+
+    <div class="field">
+      <label for="ownerEmail" data-i18n="emailLabel">Email</label>
+      <input id="ownerEmail" type="email" autocomplete="username">
+    </div>
+
+    <div class="field">
+      <label for="ownerPassword" data-i18n="passwordLabel">Password</label>
+      <input id="ownerPassword" type="password" autocomplete="current-password">
+    </div>
+
+    <button id="ownerLoginButton" class="primary"
+      onclick="loginOwner()" data-i18n="enterButton">ACCEDI</button>
+
+    <div class="message" id="ownerMessage"></div>
+
+  </div>
+
+</div>
 
 <script type="module">
 
@@ -392,7 +480,8 @@ import {
   signInWithEmailAndPassword,
   signOut,
   setPersistence,
-  browserSessionPersistence
+  browserLocalPersistence,
+  onAuthStateChanged
 } from
 "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
@@ -421,7 +510,10 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const ADMIN_UID = "O214ToMJHfc2T2q2EiXaMnCNUXM2";
+const OWNER_UID = "O214ToMJHfc2T2q2EiXaMnCNUXM2";
+const DRIVER_UID = "nSqnxgkqh6WCIDvAFz01pqHA7nd2";
+
+const DRIVER_EMAIL = "drivers@bisarcisty-ua.com";
 
 const translations = {
 
@@ -436,6 +528,7 @@ enterButton:"ACCEDI",
 chooseSection:"SELEZIONA UNA SEZIONE",
 exitButton:"ESCI",
 welcomeAdmin:"Accesso amministratore",
+welcomeOwner:"Accesso Super Admin",
 welcomeGuest:"Accesso ospite",
 parkingTitle:"PARCHEGGI",
 parkingDescription:"Aree di parcheggio",
@@ -447,6 +540,7 @@ backButton:"← INDIETRO",
 searchLabel:"CERCA POSIZIONE",
 searchPlaceholder:"Città, nome o altre informazioni",
 addTitle:"AGGIUNGI UNA NUOVA POSIZIONE",
+editTitle:"MODIFICA POSIZIONE",
 nameLabel:"Nome / Azienda",
 namePlaceholder:"Nome del luogo o azienda",
 cityLabel:"Città",
@@ -470,8 +564,8 @@ mapButton:"APRI GOOGLE MAPS",
 callButton:"CHIAMA",
 noLocations:"Nessuna posizione disponibile.",
 noResults:"Nessun risultato trovato.",
-passwordError:"Email o password non corretti.",
-accessDenied:"Accesso amministratore non autorizzato.",
+passwordError:"Credenziali non corrette.",
+accessDenied:"Accesso non autorizzato.",
 enterName:"Inserisci il nome del luogo.",
 enterCity:"Inserisci la città.",
 bothCoordinates:"Inserisci entrambe le coordinate.",
@@ -484,12 +578,13 @@ gpsError:"Impossibile rilevare la posizione. Controlla GPS e HTTPS.",
 gpsUnsupported:"Geolocalizzazione non supportata.",
 confirmDelete:"Vuoi davvero eliminare questa posizione?",
 adminLabel:"AMMINISTRATORE",
+ownerLabel:"SUPER ADMIN",
 guestLabel:"OSPITE",
 specialistInfo:"Responsabile",
 phoneInfo:"Telefono",
 descriptionInfo:"Informazioni",
 coordsInfo:"Coordinate GPS",
-loading:"Caricamento delle posizioni...",
+loading:"Caricamento...",
 connecting:"Accesso in corso...",
 saving:"Salvataggio in corso...",
 databaseError:"Errore Firebase. Controlla la connessione e i permessi."
@@ -506,6 +601,7 @@ enterButton:"УВІЙТИ",
 chooseSection:"ВИБЕРІТЬ РОЗДІЛ",
 exitButton:"ВИЙТИ",
 welcomeAdmin:"Вхід адміністратора",
+welcomeOwner:"Вхід головного адміністратора",
 welcomeGuest:"Вхід гостя",
 parkingTitle:"ПАРКІНГИ",
 parkingDescription:"Місця для паркування",
@@ -517,6 +613,7 @@ backButton:"← НАЗАД",
 searchLabel:"ПОШУК ЛОКАЦІЇ",
 searchPlaceholder:"Місто, назва або інша інформація",
 addTitle:"ДОДАТИ НОВУ ЛОКАЦІЮ",
+editTitle:"РЕДАГУВАННЯ ЛОКАЦІЇ",
 nameLabel:"Назва / Компанія",
 namePlaceholder:"Назва місця або компанії",
 cityLabel:"Місто",
@@ -540,8 +637,8 @@ mapButton:"ВІДКРИТИ GOOGLE MAPS",
 callButton:"ЗАТЕЛЕФОНУВАТИ",
 noLocations:"Локацій поки немає.",
 noResults:"Нічого не знайдено.",
-passwordError:"Неправильна пошта або пароль.",
-accessDenied:"Доступ адміністратора заборонено.",
+passwordError:"Неправильні дані для входу.",
+accessDenied:"Доступ заборонено.",
 enterName:"Введіть назву місця.",
 enterCity:"Введіть місто.",
 bothCoordinates:"Введіть обидві координати.",
@@ -554,12 +651,13 @@ gpsError:"Не вдалося визначити місцезнаходженн�
 gpsUnsupported:"Цей пристрій не підтримує геолокацію.",
 confirmDelete:"Ви справді хочете видалити цю локацію?",
 adminLabel:"АДМІНІСТРАТОР",
+ownerLabel:"ГОЛОВНИЙ АДМІН",
 guestLabel:"ГІСТЬ",
 specialistInfo:"Відповідальний",
 phoneInfo:"Телефон",
 descriptionInfo:"Інформація",
 coordsInfo:"GPS-координати",
-loading:"Завантаження локацій...",
+loading:"Завантаження...",
 connecting:"Виконується вхід...",
 saving:"Збереження...",
 databaseError:"Помилка Firebase. Перевірте підключення та дозволи."
@@ -567,19 +665,30 @@ databaseError:"Помилка Firebase. Перевірте підключенн�
 
 };
 
-let currentLang = "it";
+const $ = id => document.getElementById(id);
+
+function readStorage(key){
+  try{return localStorage.getItem(key)}
+  catch{return null}
+}
+
+function writeStorage(key,value){
+  try{localStorage.setItem(key,value)}
+  catch{}
+}
+
+let currentLang = readStorage("bisarcistyLanguage")==="ua"?"ua":"it";
 let currentRole = null;
 let currentSection = null;
 let locations = [];
 let editingId = null;
+let editingOriginal = null;
 let unsubscribe = null;
 let databaseLoading = true;
 let databaseError = false;
 let busy = false;
 let loginBusy = false;
 let formVersion = 0;
-
-const $ = id => document.getElementById(id);
 
 function t(key){
   return translations[currentLang][key] || key;
@@ -593,14 +702,32 @@ function sectionTitle(section){
   }[section]);
 }
 
+function roleText(){
+  return t(
+    currentRole==="owner"?"ownerLabel":
+    currentRole==="admin"?"adminLabel":"guestLabel"
+  );
+}
+
+function welcomeText(){
+  return t(
+    currentRole==="owner"?"welcomeOwner":
+    currentRole==="admin"?"welcomeAdmin":"welcomeGuest"
+  );
+}
+
 function showMessage(id,key){
   $(id).dataset.key = key;
-  $(id).textContent = key ? t(key) : "";
+  $(id).textContent = key?t(key):"";
 }
 
 function setLang(lang){
+
   currentLang = lang;
-  document.documentElement.lang = lang === "ua" ? "uk" : "it";
+  writeStorage("bisarcistyLanguage",lang);
+
+  document.documentElement.lang =
+    lang==="ua"?"uk":"it";
 
   $("langIT").classList.toggle("active",lang==="it");
   $("langUA").classList.toggle("active",lang==="ua");
@@ -613,35 +740,38 @@ function setLang(lang){
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
 
-  ["loginMessage","formMessage"].forEach(id=>{
+  ["loginMessage","ownerMessage","formMessage"].forEach(id=>{
     if($(id).dataset.key){
       $(id).textContent = t($(id).dataset.key);
     }
   });
 
   if(currentRole){
-    $("welcomeText").textContent =
-      t(currentRole==="admin"?"welcomeAdmin":"welcomeGuest");
+    $("welcomeText").textContent = welcomeText();
   }
 
   if(currentSection){
     $("sectionHeading").textContent = sectionTitle(currentSection);
-    $("roleLabel").textContent =
-      t(currentRole==="admin"?"adminLabel":"guestLabel");
-
+    $("roleLabel").textContent = roleText();
     renderLocations();
   }
 
-  $("saveButton").textContent =
-    t(editingId ? "updateButton" : "saveButton");
+}
+
+function isOwner(){
+  return currentRole==="owner" &&
+    auth.currentUser?.uid===OWNER_UID;
 }
 
 function isAdmin(){
-  return currentRole === "admin" &&
-    auth.currentUser?.uid === ADMIN_UID;
+  return isOwner() || (
+    currentRole==="admin" &&
+    auth.currentUser?.uid===DRIVER_UID
+  );
 }
 
 function startDatabase(){
+
   if(unsubscribe) unsubscribe();
 
   databaseLoading = true;
@@ -651,6 +781,7 @@ function startDatabase(){
     collection(db,"locations"),
 
     snapshot=>{
+
       locations = snapshot.docs.map(item=>({
         ...item.data(),
         id:item.id
@@ -663,114 +794,25 @@ function startDatabase(){
 
       databaseLoading = false;
       databaseError = false;
+
       renderLocations();
+
     },
 
     error=>{
+
       console.error(error);
+
       databaseLoading = false;
       databaseError = true;
+
       renderLocations();
+
     }
   );
 }
 
-async function chooseRole(role){
-  if(loginBusy) return;
-
-  if(role==="admin"){
-    $("passwordArea").classList.remove("hidden");
-    $("adminEmail").focus();
-    return;
-  }
-
-  loginBusy = true;
-
-  try{
-    await signOut(auth);
-    currentRole = "guest";
-    enterApp();
-  }catch(error){
-    console.error(error);
-    $("passwordArea").classList.remove("hidden");
-    showMessage("loginMessage","databaseError");
-  }finally{
-    loginBusy = false;
-  }
-}
-
-async function loginAdmin(){
-  if(loginBusy) return;
-
-  const email = $("adminEmail").value.trim();
-  const password = $("adminPassword").value;
-
-  if(!email || !password){
-    showMessage("loginMessage","passwordError");
-    return;
-  }
-
-  loginBusy = true;
-  $("loginButton").disabled = true;
-  showMessage("loginMessage","connecting");
-
-  try{
-    await setPersistence(auth,browserSessionPersistence);
-
-    const result = await signInWithEmailAndPassword(
-      auth,email,password
-    );
-
-    if(result.user.uid !== ADMIN_UID){
-      await signOut(auth);
-      showMessage("loginMessage","accessDenied");
-      return;
-    }
-
-    currentRole = "admin";
-    enterApp();
-
-  }catch(error){
-    console.error(error);
-
-    showMessage(
-      "loginMessage",
-      error.code === "auth/network-request-failed"
-        ? "databaseError"
-        : "passwordError"
-    );
-
-  }finally{
-    loginBusy = false;
-    $("loginButton").disabled = false;
-  }
-}
-
-function enterApp(){
-  $("loginScreen").classList.add("hidden");
-  $("homeScreen").classList.remove("hidden");
-  $("contentScreen").classList.add("hidden");
-  $("passwordArea").classList.add("hidden");
-
-  $("welcomeText").textContent =
-    t(currentRole==="admin"?"welcomeAdmin":"welcomeGuest");
-
-  $("adminPassword").value = "";
-  showMessage("loginMessage","");
-
-  startDatabase();
-}
-
-async function logout(){
-  if(busy) return;
-
-  try{
-    await signOut(auth);
-  }catch(error){
-    console.error(error);
-    alert(t("databaseError"));
-    return;
-  }
+function showLogin(){
 
   if(unsubscribe){
     unsubscribe();
@@ -781,21 +823,260 @@ async function logout(){
   currentRole = null;
   currentSection = null;
 
-  ["homeScreen","contentScreen","passwordArea"].forEach(id=>{
-    $(id).classList.add("hidden");
-  });
+  [
+    "loadingScreen",
+    "homeScreen",
+    "contentScreen",
+    "passwordArea",
+    "ownerModal"
+  ].forEach(id=>$(id).classList.add("hidden"));
 
   $("loginScreen").classList.remove("hidden");
+  $("ownerLock").classList.remove("hidden");
+
   $("adminPassword").value = "";
+  $("ownerPassword").value = "";
   $("searchInput").value = "";
 
   clearForm();
 }
 
+async function chooseRole(role){
+
+  if(loginBusy || busy) return;
+
+  if(role==="admin"){
+
+    $("passwordArea").classList.remove("hidden");
+    $("adminPassword").focus();
+
+    return;
+  }
+
+  loginBusy = true;
+
+  try{
+
+    await signOut(auth);
+
+    currentRole = "guest";
+
+    enterApp();
+
+  }catch(error){
+
+    console.error(error);
+
+    $("passwordArea").classList.remove("hidden");
+
+    showMessage("loginMessage","databaseError");
+
+  }finally{
+
+    loginBusy = false;
+
+  }
+}
+
+async function loginAdmin(){
+
+  if(loginBusy) return;
+
+  const password = $("adminPassword").value;
+
+  if(!password){
+    showMessage("loginMessage","passwordError");
+    return;
+  }
+
+  loginBusy = true;
+
+  $("loginButton").disabled = true;
+
+  showMessage("loginMessage","connecting");
+
+  try{
+
+    await setPersistence(auth,browserLocalPersistence);
+
+    const result = await signInWithEmailAndPassword(
+      auth,
+      DRIVER_EMAIL,
+      password
+    );
+
+    if(result.user.uid!==DRIVER_UID){
+
+      await signOut(auth);
+
+      showMessage("loginMessage","accessDenied");
+
+      return;
+    }
+
+    currentRole = "admin";
+
+    enterApp();
+
+  }catch(error){
+
+    console.error(error);
+
+    showMessage(
+      "loginMessage",
+      error.code==="auth/network-request-failed"
+        ?"databaseError":"passwordError"
+    );
+
+  }finally{
+
+    loginBusy = false;
+    $("loginButton").disabled = false;
+
+  }
+}
+
+function openOwnerLogin(){
+
+  if(loginBusy || busy || currentRole) return;
+
+  $("ownerModal").classList.remove("hidden");
+
+  showMessage("ownerMessage","");
+
+  $("ownerEmail").focus();
+}
+
+function closeOwnerLogin(){
+
+  if(loginBusy) return;
+
+  $("ownerModal").classList.add("hidden");
+  $("ownerPassword").value = "";
+
+  showMessage("ownerMessage","");
+}
+
+async function loginOwner(){
+
+  if(loginBusy) return;
+
+  const email = $("ownerEmail").value.trim();
+  const password = $("ownerPassword").value;
+
+  if(!email || !password){
+
+    showMessage("ownerMessage","passwordError");
+
+    return;
+  }
+
+  loginBusy = true;
+
+  $("ownerLoginButton").disabled = true;
+
+  showMessage("ownerMessage","connecting");
+
+  try{
+
+    await setPersistence(auth,browserLocalPersistence);
+
+    const result = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    if(result.user.uid!==OWNER_UID){
+
+      await signOut(auth);
+
+      showMessage("ownerMessage","accessDenied");
+
+      return;
+    }
+
+    currentRole = "owner";
+
+    enterApp();
+
+  }catch(error){
+
+    console.error(error);
+
+    showMessage(
+      "ownerMessage",
+      error.code==="auth/network-request-failed"
+        ?"databaseError":"passwordError"
+    );
+
+  }finally{
+
+    loginBusy = false;
+    $("ownerLoginButton").disabled = false;
+
+  }
+}
+
+function enterApp(){
+
+  currentSection = null;
+
+  [
+    "loadingScreen",
+    "loginScreen",
+    "contentScreen",
+    "passwordArea",
+    "ownerModal",
+    "ownerLock"
+  ].forEach(id=>$(id).classList.add("hidden"));
+
+  $("homeScreen").classList.remove("hidden");
+
+  $("welcomeText").textContent = welcomeText();
+
+  $("adminPassword").value = "";
+  $("ownerPassword").value = "";
+
+  showMessage("loginMessage","");
+  showMessage("ownerMessage","");
+
+  clearForm();
+
+  startDatabase();
+}
+
+async function logout(){
+
+  if(busy || loginBusy) return;
+
+  loginBusy = true;
+
+  try{
+
+    await signOut(auth);
+
+    showLogin();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(t("databaseError"));
+
+  }finally{
+
+    loginBusy = false;
+
+  }
+}
+
 function goHome(){
+
   if(busy) return;
 
   clearForm();
+
   currentSection = null;
 
   $("contentScreen").classList.add("hidden");
@@ -803,6 +1084,7 @@ function goHome(){
 }
 
 function openSection(section){
+
   if(!currentRole || busy) return;
 
   currentSection = section;
@@ -811,12 +1093,9 @@ function openSection(section){
   $("contentScreen").classList.remove("hidden");
 
   $("sectionHeading").textContent = sectionTitle(section);
-
-  $("roleLabel").textContent =
-    t(currentRole==="admin"?"adminLabel":"guestLabel");
+  $("roleLabel").textContent = roleText();
 
   $("addArea").classList.toggle("hidden",!isAdmin());
-  $("searchArea").classList.remove("hidden");
 
   $("businessFields").classList.toggle(
     "hidden",section==="parking"
@@ -825,10 +1104,12 @@ function openSection(section){
   $("searchInput").value = "";
 
   clearForm();
+
   renderLocations();
 }
 
 function clearForm(){
+
   if(busy) return;
 
   formVersion++;
@@ -844,6 +1125,10 @@ function clearForm(){
   ].forEach(id=>$(id).value="");
 
   editingId = null;
+  editingOriginal = null;
+
+  $("formTitle").dataset.i18n = "addTitle";
+  $("formTitle").textContent = t("addTitle");
 
   $("saveButton").dataset.i18n = "saveButton";
   $("saveButton").textContent = t("saveButton");
@@ -854,6 +1139,7 @@ function clearForm(){
 }
 
 async function addLocation(){
+
   if(!isAdmin() || busy || !currentSection) return;
 
   const name = $("placeName").value.trim();
@@ -882,6 +1168,7 @@ async function addLocation(){
   let lng = null;
 
   if(latValue && lngValue){
+
     lat = Number(latValue);
     lng = Number(lngValue);
 
@@ -893,6 +1180,7 @@ async function addLocation(){
     ){
       return showMessage("formMessage","invalidCoordinates");
     }
+
   }
 
   const data = {
@@ -903,11 +1191,11 @@ async function addLocation(){
     specialist:currentSection==="parking"?"":specialist,
     description:currentSection==="parking"?"":description,
     lat,
-    lng,
-    updatedAt:serverTimestamp()
+    lng
   };
 
   busy = true;
+
   $("saveButton").disabled = true;
 
   showMessage("formMessage","saving");
@@ -915,46 +1203,103 @@ async function addLocation(){
   try{
 
     if(editingId){
-      await updateDoc(
-        doc(db,"locations",editingId),
-        data
-      );
+
+      const changes = {};
+
+      Object.keys(data).forEach(key=>{
+
+        if(key==="type") return;
+
+        if(
+          currentSection==="parking" &&
+          ["phone","specialist","description"].includes(key)
+        ) return;
+
+        if(data[key]!==editingOriginal[key]){
+          changes[key] = data[key];
+        }
+
+      });
+
+      // Keep GPS coordinates together.
+      if("lat" in changes || "lng" in changes){
+        changes.lat = lat;
+        changes.lng = lng;
+      }
+
+      if(Object.keys(changes).length){
+
+        changes.updatedAt = serverTimestamp();
+
+        await updateDoc(
+          doc(db,"locations",editingId),
+          changes
+        );
+
+      }
+
     }else{
+
       await addDoc(
         collection(db,"locations"),
         {
           ...data,
-          createdAt:serverTimestamp()
+          createdAt:serverTimestamp(),
+          updatedAt:serverTimestamp()
         }
       );
+
     }
 
     busy = false;
+
     clearForm();
+
     showMessage("formMessage","saved");
 
   }catch(error){
+
     console.error(error);
+
     showMessage("formMessage","databaseError");
+
   }finally{
+
     busy = false;
+
     $("saveButton").disabled = false;
+
   }
 }
 
 function editLocation(item){
+
   if(!isAdmin() || busy) return;
 
   formVersion++;
+
   editingId = item.id;
 
-  $("placeName").value = item.name || "";
-  $("placeCity").value = item.city || "";
-  $("placePhone").value = item.phone || "";
-  $("placeSpecialist").value = item.specialist || "";
-  $("placeDescription").value = item.description || "";
-  $("placeLat").value = item.lat ?? "";
-  $("placeLng").value = item.lng ?? "";
+  editingOriginal = {
+    name:String(item.name || "").trim(),
+    city:String(getCity(item)).trim(),
+    phone:String(item.phone || "").trim(),
+    specialist:String(item.specialist || "").trim(),
+    description:String(item.description || "").trim(),
+    lat:hasCoordinates(item)?Number(item.lat):null,
+    lng:hasCoordinates(item)?Number(item.lng):null
+  };
+
+  $("placeName").value = editingOriginal.name;
+  $("placeCity").value = editingOriginal.city;
+  $("placePhone").value = editingOriginal.phone;
+  $("placeSpecialist").value = editingOriginal.specialist;
+  $("placeDescription").value = editingOriginal.description;
+  $("placeLat").value = editingOriginal.lat ?? "";
+  $("placeLng").value = editingOriginal.lng ?? "";
+
+  $("formTitle").dataset.i18n = "editTitle";
+  $("formTitle").textContent = t("editTitle");
 
   $("saveButton").dataset.i18n = "updateButton";
   $("saveButton").textContent = t("updateButton");
@@ -970,12 +1315,15 @@ function editLocation(item){
 }
 
 async function deleteLocation(id){
-  if(!isAdmin() || busy) return;
+
+  if(!isOwner() || busy) return;
+
   if(!confirm(t("confirmDelete"))) return;
 
   busy = true;
 
   try{
+
     await deleteDoc(doc(db,"locations",id));
 
     busy = false;
@@ -985,10 +1333,15 @@ async function deleteLocation(id){
     showMessage("formMessage","deleted");
 
   }catch(error){
+
     console.error(error);
+
     showMessage("formMessage","databaseError");
+
   }finally{
+
     busy = false;
+
   }
 }
 
@@ -997,12 +1350,17 @@ function getCity(item){
 }
 
 function hasCoordinates(item){
+
   return item.lat!==null &&
     item.lat!==undefined &&
     item.lat!=="" &&
     item.lng!==null &&
     item.lng!==undefined &&
-    item.lng!=="";
+    item.lng!=="" &&
+    Number.isFinite(Number(item.lat)) &&
+    Number.isFinite(Number(item.lng)) &&
+    Math.abs(Number(item.lat))<=90 &&
+    Math.abs(Number(item.lng))<=180;
 }
 
 function getMapUrl(item){
@@ -1016,6 +1374,7 @@ function getMapUrl(item){
 }
 
 function makeInfo(label,value){
+
   const line = document.createElement("div");
   line.className = "info-line";
 
@@ -1031,16 +1390,21 @@ function makeInfo(label,value){
 }
 
 function showEmpty(key){
+
   const empty = document.createElement("div");
+
   empty.className = "panel empty";
   empty.textContent = t(key);
+
   $("locationsList").appendChild(empty);
 }
 
 function renderLocations(){
+
   if(!currentSection) return;
 
   const list = $("locationsList");
+
   list.innerHTML = "";
 
   if(databaseLoading){
@@ -1070,10 +1434,13 @@ function renderLocations(){
       item.specialist,
       item.description
     ].join(" ").toLocaleLowerCase().includes(search);
+
   });
 
   if(!filtered.length){
+
     showEmpty(search?"noResults":"noLocations");
+
     return;
   }
 
@@ -1098,7 +1465,9 @@ function renderLocations(){
     details.append(name,city);
 
     if(hasCoordinates(item)){
+
       const coords = document.createElement("div");
+
       coords.className = "location-coords";
 
       coords.textContent =
@@ -1108,6 +1477,7 @@ function renderLocations(){
     }
 
     top.appendChild(details);
+
     card.appendChild(top);
 
     if(item.type==="dealer" || item.type==="rental"){
@@ -1116,25 +1486,33 @@ function renderLocations(){
       info.className = "location-info";
 
       if(item.phone){
+
         info.appendChild(
           makeInfo(t("phoneInfo"),item.phone)
         );
+
       }
 
       if(item.specialist){
+
         info.appendChild(
           makeInfo(t("specialistInfo"),item.specialist)
         );
+
       }
 
       if(item.description){
+
         info.appendChild(
           makeInfo(t("descriptionInfo"),item.description)
         );
+
       }
 
       if(info.children.length){
+
         card.appendChild(info);
+
       }
     }
 
@@ -1142,6 +1520,7 @@ function renderLocations(){
     buttons.className = "location-buttons";
 
     const map = document.createElement("a");
+
     map.href = getMapUrl(item);
     map.target = "_blank";
     map.rel = "noopener noreferrer";
@@ -1165,31 +1544,42 @@ function renderLocations(){
     if(isAdmin()){
 
       const edit = document.createElement("button");
+
       edit.className = "secondary";
       edit.textContent = "✎ "+t("editButton");
       edit.onclick = ()=>editLocation(item);
 
+      buttons.appendChild(edit);
+    }
+
+    if(isOwner()){
+
       const del = document.createElement("button");
+
       del.className = "danger";
       del.textContent = "✕ "+t("deleteButton");
       del.onclick = ()=>deleteLocation(item.id);
 
-      buttons.append(edit,del);
+      buttons.appendChild(del);
     }
 
     card.appendChild(buttons);
+
     list.appendChild(card);
 
   });
 }
 
 function getCurrentLocation(){
+
   if(!isAdmin() || busy) return;
 
   showMessage("formMessage","gpsLoading");
 
   if(!navigator.geolocation){
+
     showMessage("formMessage","gpsUnsupported");
+
     return;
   }
 
@@ -1208,11 +1598,15 @@ function getCurrentLocation(){
         position.coords.longitude.toFixed(7);
 
       showMessage("formMessage","gpsSuccess");
+
     },
 
     ()=>{
+
       if(version!==formVersion) return;
+
       showMessage("formMessage","gpsError");
+
     },
 
     {
@@ -1220,6 +1614,7 @@ function getCurrentLocation(){
       timeout:15000,
       maximumAge:0
     }
+
   );
 }
 
@@ -1227,6 +1622,9 @@ Object.assign(window,{
   setLang,
   chooseRole,
   loginAdmin,
+  openOwnerLogin,
+  closeOwnerLogin,
+  loginOwner,
   logout,
   goHome,
   openSection,
@@ -1237,10 +1635,76 @@ Object.assign(window,{
 });
 
 $("adminPassword").addEventListener("keydown",event=>{
+
   if(event.key==="Enter") loginAdmin();
+
 });
 
-setLang("it");
+$("ownerPassword").addEventListener("keydown",event=>{
+
+  if(event.key==="Enter") loginOwner();
+
+});
+
+setLang(currentLang);
+
+// Restore saved Firebase login automatically.
+
+onAuthStateChanged(auth,async user=>{
+
+  if(loginBusy) return;
+
+  if(user?.uid===OWNER_UID){
+
+    if(currentRole!=="owner"){
+
+      currentRole = "owner";
+
+      enterApp();
+
+    }
+
+  }else if(user?.uid===DRIVER_UID){
+
+    if(currentRole!=="admin"){
+
+      currentRole = "admin";
+
+      enterApp();
+
+    }
+
+  }else if(user){
+
+    try{
+
+      await signOut(auth);
+
+    }catch(error){
+
+      console.error(error);
+
+    }
+
+    showLogin();
+
+  }else if(currentRole!=="guest"){
+
+    showLogin();
+
+  }
+
+},error=>{
+
+  console.error(error);
+
+  showLogin();
+
+  $("passwordArea").classList.remove("hidden");
+
+  showMessage("loginMessage","databaseError");
+
+});
 
 </script>
 
