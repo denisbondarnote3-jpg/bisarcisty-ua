@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101722">
+<title>BISARCISTY UA</title>
+<style>
+:root {
+  --bg:#101722; --panel:#192432; --line:#304357;
+  --text:#f1f5fa; --muted:#9cabbc; --cyan:#35d4c3;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; min-height:100vh; background:
+  radial-gradient(ellipse at 10% 0%,#17304a 0%,transparent 42%),
+  radial-gradient(ellipse at 100% 80%,#123a40 0%,transparent 35%),var(--bg);
+  color:var(--text);font-family:Arial,Helvetica,sans-serif;
+}
+button,input,textarea {font:inherit}
+button {cursor:pointer;min-height:44px}
+.topbar {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));
+  border-bottom:1px solid var(--line);background:#101722f2;
+  position:sticky;top:0;z-index:5;
+}
+.logo {font-size:17px;font-weight:900;letter-spacing:1px}
+.logo span {color:var(--cyan)}
+.languages {display:flex;gap:6px}
+.lang-btn,.secondary {
+  border:1px solid var(--line);background:#26394d;color:var(--text);
+  border-radius:9px;padding:10px 12px;font-weight:700;
+}
+.lang-btn.active {background:var(--cyan);color:#07151e}
+.container {width:100%;max-width:820px;margin:auto;padding:18px 12px 20px}
+.panel {
+  background:#192432f2;border:1px solid var(--line);
+  border-radius:15px;padding:17px;margin-bottom:15px;
+}
+h2 {font-size:17px;margin:0 0 16px}
+.subtitle {color:var(--muted);font-size:13px;margin:-8px 0 18px}
+.role-grid,.section-grid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big-btn,.section-card {
+  min-height:90px;border:1px solid var(--line);border-radius:13px;
+  background:linear-gradient(145deg,#25394e,#1a2838);
+  color:var(--text);font-weight:900;padding:14px;
+}
+.primary {
+  background:linear-gradient(120deg,var(--cyan),#54b7ed);
+  color:#071923;border:0;border-radius:10px;padding:13px 17px;font-weight:900;
+}
+.danger {background:#48282e;color:#ffb4ba;border:1px solid #75404a;border-radius:9px;padding:10px}
+input,textarea {
+  width:100%;background:#111c29;border:1px solid #35495e;
+  border-radius:10px;color:var(--text);padding:13px;margin-top:7px;
+  outline:none;font-size:16px;min-height:46px;
+}
+textarea {min-height:95px;resize:vertical}
+input:focus,textarea:focus {border-color:var(--cyan)}
+.field {margin-bottom:14px}
+.field label {font-size:13px;color:#b6c6d6;font-weight:700}
+.coordinates {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions {display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px}
+.section-card {text-align:left;min-height:115px}
+.section-card strong {display:block;margin-bottom:8px}
+.section-card small {color:#a9bacb;line-height:1.5}
+.section-icon {font-size:25px;display:block;margin-bottom:10px}
+.toolbar {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:15px}
+.toolbar h2 {margin:0}
+.search-panel {background:#19384c;border:1px solid #31566a;border-radius:12px;padding:14px;margin-bottom:16px}
+.search-panel label {color:var(--cyan);font-weight:800}
+.location {
+  background:linear-gradient(145deg,#213247,#192635);
+  border:1px solid #354a60;border-left:4px solid #419cff;
+  border-radius:13px;padding:16px;margin-top:12px;
+}
+.location-top {display:flex;justify-content:space-between;gap:10px}
+.location-name {font-weight:900;font-size:17px;overflow-wrap:anywhere}
+.location-city {color:var(--cyan);font-size:13px;margin-top:7px;font-weight:700}
+.location-coords {color:var(--muted);font-size:11px;margin-top:7px}
+.location-info {border-top:1px solid #354a60;margin-top:13px;padding-top:12px;display:grid;gap:9px}
+.info-line {font-size:13px;overflow-wrap:anywhere;line-height:1.5}
+.info-line strong {color:var(--cyan)}
+.description {color:#c1ccda;white-space:pre-wrap}
+.location-buttons {display:grid;grid-template-columns:1fr;gap:8px;margin-top:15px}
+.location-buttons a {
+  display:block;text-align:center;text-decoration:none;background:#31516c;
+  color:white;padding:12px;border-radius:9px;font-size:13px;font-weight:800;
+  min-height:44px;
+}
+.location-buttons a.phone-link {background:#185849}
+.hidden {display:none!important}
+.message {margin-top:12px;font-size:13px;color:var(--cyan);min-height:17px}
+.empty {color:var(--muted);text-align:center;padding:25px 10px}
+.back-btn {margin-bottom:14px}
+.form-divider {border-top:1px solid var(--line);margin:20px 0}
+.footer {
+  color:#718397;text-align:center;font-size:10px;
+  padding:24px 0 calc(12px + env(safe-area-inset-bottom));letter-spacing:1px;
+}
+.developer {margin-top:9px;color:var(--cyan);font-size:12px;font-weight:700}
+@media(min-width:600px) {
+  .container {padding:26px 16px 30px}
+  .actions {grid-template-columns:1fr 1fr}
+  .location-buttons {grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">BISARCISTY <span>UA</span></div>
+  <div class="languages">
+    <button class="lang-btn active" id="langIT" onclick="setLang('it')">🇮🇹 IT</button>
+    <button class="lang-btn" id="langUA" onclick="setLang('ua')">🇺🇦 UA</button>
+  </div>
+</header>
+
+<main class="container">
+<section id="loginScreen" class="panel">
+  <h2 data-i18n="accessTitle">ACCESSO</h2>
+  <p class="subtitle" data-i18n="accessSubtitle">Seleziona il tuo profilo</p>
+  <div class="role-grid">
+    <button class="big-btn" onclick="chooseRole('admin')" data-i18n="adminRole">AMMINISTRATORE</button>
+    <button class="big-btn" onclick="chooseRole('guest')" data-i18n="guestRole">OSPITE</button>
+  </div>
+  <div id="passwordArea" class="hidden" style="margin-top:20px">
+    <div class="field">
+      <label for="adminPassword" data-i18n="passwordLabel">Password amministratore</label>
+      <input id="adminPassword" type="password" autocomplete="current-password">
+    </div>
+    <button class="primary" onclick="loginAdmin()" data-i18n="enterButton">ACCEDI</button>
+    <div class="message" id="loginMessage"></div>
+  </div>
+</section>
+
+<section id="homeScreen" class="hidden">
+  <div class="panel">
+    <div class="toolbar">
+      <h2 data-i18n="chooseSection">SELEZIONA UNA SEZIONE</h2>
+      <button class="secondary" onclick="logout()" data-i18n="exitButton">ESCI</button>
+    </div>
+    <p class="subtitle" id="welcomeText"></p>
+    <div class="section-grid">
+      <button class="section-card" onclick="openSection('parking')">
+        <span class="section-icon">🅿️</span>
+        <strong data-i18n="parkingTitle">PARCHEGGI</strong>
+        <small data-i18n="parkingDescription">Aree di parcheggio</small>
+      </button>
+      <button class="section-card" onclick="openSection('dealer')">
+        <span class="section-icon">🚘</span>
+        <strong data-i18n="dealerTitle">CONCESSIONARI</strong>
+        <small data-i18n="dealerDescription">Rivenditori e concessionarie</small>
+      </button>
+      <button class="section-card" onclick="openSection('rental')">
+        <span class="section-icon">🚗</span>
+        <strong data-i18n="rentalTitle">AUTO NOLEGGIO</strong>
+        <small data-i18n="rentalDescription">Noleggio auto e servizi</small>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section id="contentScreen" class="hidden">
+  <button class="secondary back-btn" onclick="goHome()" data-i18n="backButton">← INDIETRO</button>
+  <div class="panel">
+    <div class="toolbar">
+      <h2 id="sectionHeading"></h2>
+      <span id="roleLabel" class="subtitle" style="margin:0"></span>
+    </div>
+
+    <div id="searchArea" class="search-panel hidden">
+      <div class="field" style="margin:0">
+        <label for="searchInput" data-i18n="searchLabel">CERCA POSIZIONE</label>
+        <input id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder"
+          placeholder="Città, nome o altre informazioni" oninput="renderLocations()">
+      </div>
+    </div>
+
+    <div id="addArea" class="hidden">
+      <div class="form-divider"></div>
+      <h2 data-i18n="addTitle">AGGIUNGI UNA NUOVA POSIZIONE</h2>
+      <div class="field">
+        <label for="placeName" data-i18n="nameLabel">Nome / Azienda</label>
+        <input id="placeName" type="text" data-i18n-placeholder="namePlaceholder">
+      </div>
+      <div class="field">
+        <label for="placeCity" data-i18n="cityLabel">Città</label>
+        <input id="placeCity" type="text" data-i18n-placeholder="cityPlaceholder">
+      </div>
+
+      <div id="businessFields" class="hidden">
+        <div class="field">
+          <label for="placePhone" data-i18n="phoneLabel">Numero di telefono</label>
+          <input id="placePhone" type="tel" data-i18n-placeholder="phonePlaceholder">
+        </div>
+        <div class="field">
+          <label for="placeSpecialist" data-i18n="specialistLabel">Nome del responsabile</label>
+          <input id="placeSpecialist" type="text" data-i18n-placeholder="specialistPlaceholder">
+        </div>
+        <div class="field">
+          <label for="placeDescription" data-i18n="descriptionLabel">Descrizione</label>
+          <textarea id="placeDescription" data-i18n-placeholder="descriptionPlaceholder"></textarea>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="coordinatesLabel">Coordinate GPS (facoltative)</label>
+        <div class="coordinates">
+          <input id="placeLat" type="number" step="any" data-i18n-placeholder="latitudePlaceholder" placeholder="Latitudine">
+          <input id="placeLng" type="number" step="any" data-i18n-placeholder="longitudePlaceholder" placeholder="Longitudine">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="secondary" onclick="getCurrentLocation()" data-i18n="gpsButton">USA LA MIA POSIZIONE</button>
+        <button class="primary" onclick="addLocation()" data-i18n="saveButton">SALVA POSIZIONE</button>
+      </div>
+      <div class="message" id="formMessage"></div>
+    </div>
+  </div>
+  <div id="locationsList"></div>
+</section>
+
+<footer class="footer">
+  BISARCISTY UA · DRIVER COMMUNITY
+  <div class="developer">Developer by Bondar Denis · 2026</div>
+</footer>
+</main>
+
+<script>
+const translations = {
+it:{
+accessTitle:"ACCESSO",accessSubtitle:"Seleziona il tuo profilo",adminRole:"AMMINISTRATORE",guestRole:"OSPITE",
+passwordLabel:"Password amministratore",enterButton:"ACCEDI",chooseSection:"SELEZIONA UNA SEZIONE",exitButton:"ESCI",
+welcomeAdmin:"Accesso amministratore",welcomeGuest:"Accesso ospite",
+parkingTitle:"PARCHEGGI",parkingDescription:"Aree di parcheggio",
+dealerTitle:"CONCESSIONARI",dealerDescription:"Rivenditori e concessionarie",
+rentalTitle:"AUTO NOLEGGIO",rentalDescription:"Noleggio auto e servizi",
+backButton:"← INDIETRO",searchLabel:"CERCA POSIZIONE",searchPlaceholder:"Città, nome o altre informazioni",
+addTitle:"AGGIUNGI UNA NUOVA POSIZIONE",nameLabel:"Nome / Azienda",namePlaceholder:"Nome del luogo o azienda",
+cityLabel:"Città",cityPlaceholder:"Inserisci la città",phoneLabel:"Numero di telefono",phonePlaceholder:"Inserisci numero di telefono",
+specialistLabel:"Nome del responsabile / Piazzalista",specialistPlaceholder:"Nome della persona di riferimento",
+descriptionLabel:"Descrizione",descriptionPlaceholder:"Inserisci informazioni aggiuntive...",
+coordinatesLabel:"Coordinate GPS (facoltative)",latitudePlaceholder:"Latitudine",longitudePlaceholder:"Longitudine",
+gpsButton:"USA LA MIA POSIZIONE",saveButton:"SALVA POSIZIONE",deleteButton:"ELIMINA",
+mapButton:"APRI GOOGLE MAPS",callButton:"CHIAMA",noLocations:"Nessuna posizione disponibile.",
+noResults:"Nessun risultato trovato.",passwordError:"Password non corretta.",
+enterName:"Inserisci il nome del luogo.",enterCity:"Inserisci la città.",
+bothCoordinates:"Inserisci entrambe le coordinate oppure lascia entrambi i campi vuoti.",
+invalidCoordinates:"Le coordinate inserite non sono valide.",saved:"Posizione salvata correttamente.",
+gpsLoading:"Rilevamento della posizione in corso...",gpsSuccess:"Coordinate inserite correttamente.",
+gpsError:"Impossibile rilevare la posizione. Controlla i permessi GPS e la connessione HTTPS.",
+gpsUnsupported:"La geolocalizzazione non è supportata da questo dispositivo.",
+confirmDelete:"Vuoi davvero eliminare questa posizione?",adminLabel:"AMMINISTRATORE",guestLabel:"OSPITE",
+specialistInfo:"Responsabile",phoneInfo:"Telefono",descriptionInfo:"Informazioni",coordsInfo:"Coordinate GPS"
+},
+ua:{
+accessTitle:"ВХІД",accessSubtitle:"Виберіть свій профіль",adminRole:"АДМІНІСТРАТОР",guestRole:"ГІСТЬ",
+passwordLabel:"Пароль адміністратора",enterButton:"УВІЙТИ",chooseSection:"ВИБЕРІТЬ РОЗДІЛ",exitButton:"ВИЙТИ",
+welcomeAdmin:"Вхід адміністратора",welcomeGuest:"Вхід гостя",
+parkingTitle:"ПАРКІНГИ",parkingDescription:"Місця для паркування",
+dealerTitle:"АВТОДИЛЕРИ",dealerDescription:"Автосалони та дилерські центри",
+rentalTitle:"АВТОНОЛЕДЖІО",rentalDescription:"Прокат та оренда автомобілів",
+backButton:"← НАЗАД",searchLabel:"ПОШУК ЛОКАЦІЇ",searchPlaceholder:"Місто, назва або інша інформація",
+addTitle:"ДОДАТИ НОВУ ЛОКАЦІЮ",nameLabel:"Назва / Компанія",namePlaceholder:"Назва місця або компанії",
+cityLabel:"Місто",cityPlaceholder:"Введіть місто",phoneLabel:"Номер телефону",phonePlaceholder:"Введіть номер телефону",
+specialistLabel:"Ім'я відповідального / П'яцаліста",specialistPlaceholder:"Ім'я контактної особи",
+descriptionLabel:"Опис",descriptionPlaceholder:"Додаткова інформація...",
+coordinatesLabel:"GPS-координати (необов'язково)",latitudePlaceholder:"Широта",longitudePlaceholder:"Довгота",
+gpsButton:"ВИЗНАЧИТИ МОЄ МІСЦЕЗНАХОДЖЕННЯ",saveButton:"ЗБЕРЕГТИ ЛОКАЦІЮ",
+deleteButton:"ВИДАЛИТИ",mapButton:"ВІДКРИТИ GOOGLE MAPS",callButton:"ЗАТЕЛЕФОНУВАТИ",
+noLocations:"Локацій поки немає.",noResults:"Нічого не знайдено.",passwordError:"Неправильний пароль.",
+enterName:"Введіть назву місця.",enterCity:"Введіть місто.",
+bothCoordinates:"Введіть обидві координати або залиште обидва поля порожніми.",
+invalidCoordinates:"Введені координати неправильні.",saved:"Локацію успішно збережено.",
+gpsLoading:"Визначаємо ваше місцезнаходження...",gpsSuccess:"Координати успішно додано.",
+gpsError:"Не вдалося визначити місцезнаходження. Перевірте дозвіл GPS та HTTPS-з'єднання.",
+gpsUnsupported:"Цей пристрій не підтримує геолокацію.",
+confirmDelete:"Ви справді хочете видалити цю локацію?",adminLabel:"АДМІНІСТРАТОР",guestLabel:"ГІСТЬ",
+specialistInfo:"Відповідальний",phoneInfo:"Телефон",descriptionInfo:"Інформація",coordsInfo:"GPS-координати"
+}
+};
+
+let currentLang="it",currentRole=null,currentSection=null;
+const STORAGE_KEY="bisarcisty_locations";
+function t(key){return translations[currentLang][key]||key}
+function sectionTitle(s){return t({parking:"parkingTitle",dealer:"dealerTitle",rental:"rentalTitle"}[s])}
+
+function setLang(lang){
+ currentLang=lang;document.documentElement.lang=lang;
+ document.getElementById("langIT").classList.toggle("active",lang==="it");
+ document.getElementById("langUA").classList.toggle("active",lang==="ua");
+ document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));
+ updateDynamicText();
+ if(currentSection){
+  document.getElementById("sectionHeading").textContent=sectionTitle(currentSection);
+  document.getElementById("roleLabel").textContent=t(currentRole==="admin"?"adminLabel":"guestLabel");
+  renderLocations();
+ }
+ if(currentRole)document.getElementById("welcomeText").textContent=t(currentRole==="admin"?"welcomeAdmin":"welcomeGuest");
+}
+function updateDynamicText(){
+ ["loginMessage","formMessage"].forEach(id=>{
+  const el=document.getElementById(id);if(el.dataset.key)el.textContent=t(el.dataset.key);
+ });
+}
+function showMessage(id,key){
+ const el=document.getElementById(id);el.dataset.key=key;el.textContent=t(key);
+}
+function chooseRole(role){
+ currentRole=role;
+ if(role==="admin"){
+  document.getElementById("passwordArea").classList.remove("hidden");
+  document.getElementById("adminPassword").focus();
+ }else enterApp();
+}
+function loginAdmin(){
+ if(document.getElementById("adminPassword").value!=="11223344"){
+  showMessage("loginMessage","passwordError");return;
+ }
+ enterApp();
+}
+function enterApp(){
+ document.getElementById("loginScreen").classList.add("hidden");
+ document.getElementById("homeScreen").classList.remove("hidden");
+ document.getElementById("contentScreen").classList.add("hidden");
+ document.getElementById("welcomeText").textContent=t(currentRole==="admin"?"welcomeAdmin":"welcomeGuest");
+ document.getElementById("passwordArea").classList.add("hidden");
+ document.getElementById("adminPassword").value="";
+ document.getElementById("loginMessage").textContent="";
+}
+function logout(){
+ currentRole=null;currentSection=null;
+ ["homeScreen","contentScreen","passwordArea"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ document.getElementById("loginScreen").classList.remove("hidden");
+ document.getElementById("adminPassword").value="";
+ document.getElementById("searchInput").value="";
+ clearForm();
+}
+function goHome(){
+ currentSection=null;
+ document.getElementById("contentScreen").classList.add("hidden");
+ document.getElementById("homeScreen").classList.remove("hidden");
+}
+function openSection(section){
+ currentSection=section;
+ document.getElementById("homeScreen").classList.add("hidden");
+ document.getElementById("contentScreen").classList.remove("hidden");
+ document.getElementById("sectionHeading").textContent=sectionTitle(section);
+ document.getElementById("roleLabel").textContent=t(currentRole==="admin"?"adminLabel":"guestLabel");
+ document.getElementById("addArea").classList.toggle("hidden",currentRole!=="admin");
+ document.getElementById("searchArea").classList.toggle("hidden",currentRole!=="guest");
+ document.getElementById("businessFields").classList.toggle("hidden",section==="parking");
+ document.getElementById("searchInput").value="";
+ document.getElementById("formMessage").textContent="";
+ clearForm();renderLocations();
+}
+function getLocations(){
+ try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(d)?d:[]}
+ catch(e){return []}
+}
+function saveLocations(data){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
+function getCity(item){return item.city||item.address||""}
+function clearForm(){
+ ["placeName","placeCity","placePhone","placeSpecialist","placeDescription","placeLat","placeLng"]
+ .forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});
+}
+function addLocation(){
+ if(currentRole!=="admin")return;
+ const name=document.getElementById("placeName").value.trim();
+ const city=document.getElementById("placeCity").value.trim();
+ const phone=document.getElementById("placePhone").value.trim();
+ const specialist=document.getElementById("placeSpecialist").value.trim();
+ const description=document.getElementById("placeDescription").value.trim();
+ const latValue=document.getElementById("placeLat").value.trim();
+ const lngValue=document.getElementById("placeLng").value.trim();
+ if(!name)return showMessage("formMessage","enterName");
+ if(!city)return showMessage("formMessage","enterCity");
+ if((latValue&&!lngValue)||(!latValue&&lngValue))return showMessage("formMessage","bothCoordinates");
+ let lat=null,lng=null;
+ if(latValue&&lngValue){
+  lat=Number(latValue);lng=Number(lngValue);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat< -90||lat>90||lng< -180||lng>180)
+   return showMessage("formMessage","invalidCoordinates");
+ }
+ const locations=getLocations();
+ locations.push({id:Date.now().toString()+Math.random().toString(16).slice(2),
+  type:currentSection,name,city,phone:currentSection==="parking"?"":phone,
+  specialist:currentSection==="parking"?"":specialist,
+  description:currentSection==="parking"?"":description,lat,lng});
+ saveLocations(locations);clearForm();showMessage("formMessage","saved");renderLocations();
+}
+function deleteLocation(id){
+ if(currentRole!=="admin"||!confirm(t("confirmDelete")))return;
+ saveLocations(getLocations().filter(item=>String(item.id)!==String(id)));
+ renderLocations();
+}
+function getMapUrl(item){
+ if(item.lat!==null&&item.lat!==undefined&&item.lng!==null&&item.lng!==undefined&&item.lat!==""&&item.lng!=="")
+  return "https://www.google.com/maps?q="+encodeURIComponent(item.lat+","+item.lng);
+ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(getCity(item)||item.name||"");
+}
+function renderLocations(){
+ const list=document.getElementById("locationsList");if(!list||!currentSection)return;
+ const search=currentRole==="guest"?document.getElementById("searchInput").value.trim().toLocaleLowerCase():"";
+ const locations=getLocations().filter(item=>{
+  if(item.type!==currentSection)return false;
+  if(!search)return true;
+  return [item.name,getCity(item),item.phone,item.specialist,item.description].join(" ").toLocaleLowerCase().includes(search);
+ });
+ list.innerHTML="";
+ if(!locations.length){
+  const empty=document.createElement("div");empty.className="panel empty";
+  empty.textContent=search?t("noResults"):t("noLocations");list.appendChild(empty);return;
+ }
+ locations.forEach(item=>{
+  const card=document.createElement("div");card.className="location";
+  const top=document.createElement("div");top.className="location-top";
+  const details=document.createElement("div");
+  const name=document.createElement("div");name.className="location-name";name.textContent=item.name||"";
+  const city=document.createElement("div");city.className="location-city";city.textContent="📍 "+getCity(item);
+  details.append(name,city);
+  if(item.lat!==null&&item.lat!==undefined&&item.lng!==null&&item.lng!==undefined&&item.lat!==""&&item.lng!==""){
+   const coords=document.createElement("div");coords.className="location-coords";
+   coords.textContent=t("coordsInfo")+": "+Number(item.lat)+", "+Number(item.lng);details.appendChild(coords);
+  }
+  top.appendChild(details);card.appendChild(top);
+  if(item.type==="dealer"||item.type==="rental"){
+   const info=document.createElement("div");info.className="location-info";
+   if(item.phone)info.appendChild(makeInfo(t("phoneInfo"),item.phone));
+   if(item.specialist)info.appendChild(makeInfo(t("specialistInfo"),item.specialist));
+   if(item.description)info.appendChild(makeInfo(t("descriptionInfo"),item.description));
+   if(info.children.length)card.appendChild(info);
+  }
+  const buttons=document.createElement("div");buttons.className="location-buttons";
+  const map=document.createElement("a");map.href=getMapUrl(item);map.target="_blank";map.rel="noopener noreferrer";map.textContent="📍 "+t("mapButton");buttons.appendChild(map);
+  if(item.phone){
+   const call=document.createElement("a");call.href="tel:"+item.phone.replace(/[^\d+]/g,"");call.className="phone-link";call.textContent="☎ "+t("callButton");buttons.appendChild(call);
+  }
+  if(currentRole==="admin"){
+   const del=document.createElement("button");del.className="danger";del.textContent="✕ "+t("deleteButton");del.onclick=()=>deleteLocation(item.id);buttons.appendChild(del);
+  }
+  card.appendChild(buttons);list.appendChild(card);
+ });
+}
+function makeInfo(label,value){
+ const line=document.createElement("div");line.className="info-line";
+ const strong=document.createElement("strong");strong.textContent=label+": ";
+ const text=document.createElement("span");text.textContent=value;
+ line.append(strong,text);return line;
+}
+function getCurrentLocation(){
+ const message=document.getElementById("formMessage");message.dataset.key="";message.textContent=t("gpsLoading");
+ if(!navigator.geolocation){showMessage("formMessage","gpsUnsupported");return}
+ navigator.geolocation.getCurrentPosition(position=>{
+  document.getElementById("placeLat").value=position.coords.latitude.toFixed(7);
+  document.getElementById("placeLng").value=position.coords.longitude.toFixed(7);
+  showMessage("formMessage","gpsSuccess");
+ },()=>showMessage("formMessage","gpsError"),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+document.getElementById("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")loginAdmin()});
+setLang("it");
+</script>
+</body>
+</html>
