@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101722">
 <title>BISARCISTY UA</title>
-
 <style>
 :root {
   --bg:#101722;
@@ -260,11 +259,42 @@ input:focus,textarea:focus {border-color:var(--cyan)}
   .actions {grid-template-columns:1fr 1fr}
   .location-buttons {grid-template-columns:repeat(3,1fr)}
 }
+/* New features only: home warning, LED press effect, collapsible fields, CARICO. */
+.home-sections {padding-top:clamp(28px,8vh,85px);padding-bottom:8px}
+.drive-warning {color:#ff4848;text-align:center;font-size:clamp(14px,3.8vw,17px);font-weight:900;line-height:1.4;margin:0 0 22px;animation:warningPulse 2s ease-in-out infinite}
+@keyframes warningPulse {0%,100% {opacity:1;text-shadow:0 0 10px #ff333388}50% {opacity:.72;text-shadow:0 0 1px #ff333344}}
+.section-card {transition:border-color .15s,box-shadow .15s}
+.section-card:active,.section-card.led-active {border-color:var(--cyan);box-shadow:0 0 13px #35d4c388,inset 0 0 16px #35d4c330}
+.section-card:focus-visible {outline:2px solid var(--cyan);outline-offset:3px}
+@media(prefers-reduced-motion:reduce) {.drive-warning {animation:none}.section-card {transition:none}}
+.fold {border:1px solid var(--line);border-radius:10px;background:#1a2939;margin-bottom:12px;overflow:hidden}
+.fold summary {list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:48px;padding:12px;color:var(--text);font-size:14px;font-weight:800}
+.fold summary::-webkit-details-marker {display:none}
+.fold summary::after {content:'▾';color:var(--cyan)}
+.fold[open] summary::after {content:'▴'}
+.fold-body {border-top:1px solid var(--line);padding:12px}
+.method-grid {display:grid;gap:8px;margin-bottom:12px}
+.method-btn {text-align:left;overflow-wrap:anywhere}
+.method-btn.active {border-color:var(--cyan);color:var(--cyan);box-shadow:inset 0 0 10px #35d4c31a}
+.geo-results {display:grid;gap:8px;margin:12px 0}
+.geo-result {text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+.geo-note {color:var(--muted);font-size:12px;line-height:1.5;margin:8px 0 0;overflow-wrap:anywhere}
+.geo-note a {color:var(--cyan)}
+#addressSearch {width:100%}
+.photo-grid {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.photo-cell {position:relative;min-width:0}
+.photo-button {display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;background:#111c29;overflow:hidden;aspect-ratio:4/3}
+.photo-button img {width:100%;height:100%;display:block;object-fit:cover}
+.photo-remove {width:100%;margin-top:5px}
+.photo-hint {font-size:12px;color:var(--muted);line-height:1.5}
+.photo-view {flex-direction:column;gap:12px}
+.photo-view img {display:block;max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
+.photo-view .secondary {align-self:center}
+#cargoArea {scroll-margin-top:85px}
+.equipment-grid {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 </style>
 </head>
-
 <body>
-
 <header class="topbar">
   <div class="logo">BISARCISTY <span>UA</span></div>
   <div class="languages">
@@ -272,231 +302,214 @@ input:focus,textarea:focus {border-color:var(--cyan)}
     <button class="lang-btn" id="langUA" onclick="setLang('ua')">🇺🇦 UA</button>
   </div>
 </header>
-
 <main class="container">
-
-<div id="loadingScreen" class="panel empty" data-i18n="loading">
-  Caricamento...
-</div>
-
+<div id="loadingScreen" class="panel empty" data-i18n="loading">Caricamento...</div>
 <section id="loginScreen" class="panel hidden">
-
   <h2 data-i18n="accessTitle">ACCESSO</h2>
   <p class="subtitle" data-i18n="accessSubtitle">Seleziona il tuo profilo</p>
-
   <div class="role-grid">
     <button class="big-btn" onclick="chooseRole('admin')" data-i18n="adminRole">AMMINISTRATORE</button>
     <button class="big-btn" onclick="chooseRole('guest')" data-i18n="guestRole">OSPITE</button>
   </div>
-
   <div id="passwordArea" class="hidden" style="margin-top:20px">
-
     <div class="field">
       <label for="adminPassword" data-i18n="passwordLabel">Password amministratore</label>
       <input id="adminPassword" type="password" autocomplete="current-password">
     </div>
-
     <button id="loginButton" class="primary" onclick="loginAdmin()" data-i18n="enterButton">ACCEDI</button>
-
     <div class="message" id="loginMessage"></div>
   </div>
-
 </section>
-
 <section id="homeScreen" class="hidden">
-
   <div class="panel">
-
     <div class="toolbar">
       <h2 data-i18n="chooseSection">SELEZIONA UNA SEZIONE</h2>
       <button class="secondary" onclick="logout()" data-i18n="exitButton">ESCI</button>
     </div>
-
     <p class="subtitle" id="welcomeText"></p>
-
-    <div class="section-grid">
-
-      <button class="section-card" onclick="openSection('parking')">
-        <span class="section-icon">🅿️</span>
-        <strong data-i18n="parkingTitle">PARCHEGGI</strong>
-        <small data-i18n="parkingDescription">Aree di parcheggio</small>
-      </button>
-
-      <button class="section-card" onclick="openSection('dealer')">
-        <span class="section-icon">🚘</span>
-        <strong data-i18n="dealerTitle">CONCESSIONARI</strong>
-        <small data-i18n="dealerDescription">Rivenditori e concessionarie</small>
-      </button>
-
-      <button class="section-card" onclick="openSection('rental')">
-        <span class="section-icon">🚗</span>
-        <strong data-i18n="rentalTitle">AUTO NOLEGGIO</strong>
-        <small data-i18n="rentalDescription">Noleggio auto e servizi</small>
-      </button>
-
+    <div class="home-sections">
+      <p class="drive-warning" data-i18n="driveWarning">⚠️ NON USARE ALLA GUIDA!</p>
+      <div class="section-grid">
+        <button class="section-card" onclick="openSectionLed(this,'parking')">
+          <span class="section-icon">🅿️</span>
+          <strong data-i18n="parkingTitle">PARCHEGGI</strong>
+          <small data-i18n="parkingDescription">Aree di parcheggio</small>
+        </button>
+        <button class="section-card" onclick="openSectionLed(this,'dealer')">
+          <span class="section-icon">🚘</span>
+          <strong data-i18n="dealerTitle">CONCESSIONARI</strong>
+          <small data-i18n="dealerDescription">Rivenditori e concessionarie</small>
+        </button>
+        <button class="section-card" onclick="openSectionLed(this,'rental')">
+          <span class="section-icon">🚗</span>
+          <strong data-i18n="rentalTitle">AUTO NOLEGGIO</strong>
+          <small data-i18n="rentalDescription">Noleggio auto e servizi</small>
+        </button>
+        <button class="section-card" onclick="openSectionLed(this,'carico')">
+          <span class="section-icon">📷</span>
+          <strong data-i18n="cargoTitle">CARICO</strong>
+          <small data-i18n="cargoDescription">Foto e schemi di carico</small>
+        </button>
+      </div>
     </div>
   </div>
-
 </section>
-
 <section id="contentScreen" class="hidden">
-
   <button class="secondary back-btn" onclick="goHome()" data-i18n="backButton">← INDIETRO</button>
-
   <div class="panel">
-
     <div class="toolbar">
       <h2 id="sectionHeading"></h2>
       <span id="roleLabel" class="subtitle" style="margin:0"></span>
     </div>
-
     <div id="searchArea" class="search-panel">
       <div class="field" style="margin:0">
-        <label for="searchInput" data-i18n="searchLabel">CERCA POSIZIONE</label>
-        <input id="searchInput" type="search"
-          data-i18n-placeholder="searchPlaceholder"
-          oninput="renderLocations()">
+        <label for="searchInput" id="searchLabel" data-i18n="searchLabel">CERCA POSIZIONE</label>
+        <input id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" oninput="renderLocations()">
       </div>
     </div>
-
     <div id="addArea" class="hidden">
-
       <div class="form-divider"></div>
-
       <h2 id="formTitle" data-i18n="addTitle">AGGIUNGI UNA NUOVA POSIZIONE</h2>
-
       <div class="field">
         <label for="placeName" data-i18n="nameLabel">Nome / Azienda</label>
         <input id="placeName" type="text" data-i18n-placeholder="namePlaceholder">
       </div>
-
       <div class="field">
         <label for="placeCity" data-i18n="cityLabel">Città</label>
         <input id="placeCity" type="text" data-i18n-placeholder="cityPlaceholder">
       </div>
-
-      <div id="businessFields" class="hidden">
-
-        <div class="field">
-          <label for="placePhone" data-i18n="phoneLabel">Numero di telefono</label>
-          <input id="placePhone" type="tel" data-i18n-placeholder="phonePlaceholder">
+      <details id="businessFields" class="fold hidden">
+        <summary><span data-i18n="extraInfo">Informazioni aggiuntive</span></summary>
+        <div class="fold-body">
+          <div class="field">
+            <label for="placePhone" data-i18n="phoneLabel">Numero di telefono</label>
+            <input id="placePhone" type="tel" data-i18n-placeholder="phonePlaceholder">
+          </div>
+          <div class="field">
+            <label for="placeSpecialist" data-i18n="specialistLabel">Nome del responsabile</label>
+            <input id="placeSpecialist" type="text" data-i18n-placeholder="specialistPlaceholder">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="placeDescription" data-i18n="descriptionLabel">Descrizione</label>
+            <textarea id="placeDescription" data-i18n-placeholder="descriptionPlaceholder"></textarea>
+          </div>
         </div>
-
-        <div class="field">
-          <label for="placeSpecialist" data-i18n="specialistLabel">Nome del responsabile</label>
-          <input id="placeSpecialist" type="text" data-i18n-placeholder="specialistPlaceholder">
+      </details>
+      <details id="locationFold" class="fold">
+        <summary><span data-i18n="locationMethod">Aggiungi posizione</span></summary>
+        <div class="fold-body">
+          <div class="method-grid" role="group">
+            <button type="button" class="secondary method-btn" id="methodGps" onclick="setMethod('gps')" aria-pressed="false" data-i18n="methodGps">📍 Geolocalizzazione</button>
+            <button type="button" class="secondary method-btn" id="methodCoords" onclick="setMethod('coords')" aria-pressed="false" data-i18n="methodCoords">🌐 Coordinate GPS</button>
+            <button type="button" class="secondary method-btn" id="methodAddress" onclick="setMethod('address')" aria-pressed="false" data-i18n="methodAddress">🏠 Indirizzo con CAP</button>
+          </div>
+          <div id="gpsPanel" class="hidden">
+            <button id="gpsButton" class="secondary" style="width:100%" onclick="getCurrentLocation()" data-i18n="gpsButton">USA LA MIA POSIZIONE</button>
+          </div>
+          <div id="coordinatesPanel" class="hidden">
+            <div class="field" style="margin-bottom:0">
+              <label data-i18n="coordinatesLabel">Coordinate GPS</label>
+              <div class="coordinates">
+                <input id="placeLat" type="number" step="any" data-i18n-placeholder="latitudePlaceholder">
+                <input id="placeLng" type="number" step="any" data-i18n-placeholder="longitudePlaceholder">
+              </div>
+            </div>
+          </div>
+          <div id="addressPanel" class="hidden">
+            <div class="field">
+              <label for="placeStreet" data-i18n="streetLabel">Via / Strada</label>
+              <input id="placeStreet" type="text" maxlength="250" data-i18n-placeholder="streetPlaceholder">
+            </div>
+            <div class="coordinates">
+              <div class="field">
+                <label for="placeHouse" data-i18n="houseLabel">Numero civico</label>
+                <input id="placeHouse" type="text" maxlength="30" data-i18n-placeholder="housePlaceholder">
+              </div>
+              <div class="field">
+                <label for="placeCap" data-i18n="capLabel">CAP</label>
+                <input id="placeCap" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" data-i18n-placeholder="capPlaceholder">
+              </div>
+            </div>
+            <p class="geo-note" data-i18n="addressHint">Ricerca indirizzi in Italia. Usa la città inserita sopra.</p>
+            <button id="addressSearch" class="secondary" onclick="searchAddress()" data-i18n="findAddress">CERCA INDIRIZZO</button>
+            <div id="addressResults" class="geo-results"></div>
+            <p id="chosenAddress" class="geo-note hidden"></p>
+            <p class="geo-note"><a href="https://photon.komoot.io/" target="_blank" rel="noopener noreferrer">Photon</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
+          </div>
+          <div id="coordinateStatus" class="geo-note hidden"></div>
         </div>
-
-        <div class="field">
-          <label for="placeDescription" data-i18n="descriptionLabel">Descrizione</label>
-          <textarea id="placeDescription" data-i18n-placeholder="descriptionPlaceholder"></textarea>
-        </div>
-
-      </div>
-
-      <div class="field">
-
-        <label data-i18n="coordinatesLabel">Coordinate GPS</label>
-
-        <div class="coordinates">
-          <input id="placeLat" type="number" step="any"
-            data-i18n-placeholder="latitudePlaceholder">
-
-          <input id="placeLng" type="number" step="any"
-            data-i18n-placeholder="longitudePlaceholder">
-        </div>
-
-      </div>
-
+      </details>
       <div class="actions">
-
-        <button class="secondary" onclick="getCurrentLocation()" data-i18n="gpsButton">USA LA MIA POSIZIONE</button>
-
         <button id="saveButton" class="primary" onclick="addLocation()" data-i18n="saveButton">SALVA POSIZIONE</button>
-
         <button id="cancelEdit" class="secondary hidden" onclick="clearForm()" data-i18n="cancelButton">ANNULLA</button>
-
       </div>
-
-      <div class="message" id="formMessage"></div>
-
+      <div class="message" id="formMessage" role="status" aria-live="polite"></div>
     </div>
-
+    <div id="cargoArea" class="hidden">
+      <div class="form-divider"></div>
+      <h2 id="cargoFormTitle" data-i18n="cargoAddTitle">AGGIUNGI CARICO</h2>
+      <div class="field">
+        <label data-i18n="equipmentLabel">Tipo di attrezzatura</label>
+        <div class="equipment-grid">
+          <button type="button" class="secondary method-btn" id="equipmentForbice" onclick="setEquipment('Forbice')" aria-pressed="false">Forbice</button>
+          <button type="button" class="secondary method-btn" id="equipmentBigon" onclick="setEquipment('Bigon')" aria-pressed="false">Bigon</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cargoAuthor" data-i18n="authorLabel">Nome autista</label>
+        <input id="cargoAuthor" type="text" maxlength="120" data-i18n-placeholder="authorPlaceholder">
+      </div>
+      <div class="field">
+        <label for="cargoDescription" data-i18n="descriptionLabel">Descrizione</label>
+        <textarea id="cargoDescription" maxlength="4000" data-i18n-placeholder="cargoDescriptionPlaceholder"></textarea>
+      </div>
+      <div class="field">
+        <label for="cargoFiles" data-i18n="photosLabel">Foto (max 4)</label>
+        <input id="cargoFiles" type="file" accept="image/*" multiple onchange="addPhotos(this)">
+        <div class="photo-hint" id="photoCount"></div>
+        <div id="photoPreviews" class="photo-grid"></div>
+      </div>
+      <div class="actions">
+        <button id="cargoSave" class="primary" onclick="saveCargo()" data-i18n="cargoSaveButton">SALVA CARICO</button>
+        <button id="cargoCancel" class="secondary hidden" onclick="clearForm()" data-i18n="cancelButton">ANNULLA</button>
+      </div>
+      <div class="message" id="cargoMessage" role="status" aria-live="polite"></div>
+    </div>
   </div>
-
   <div id="locationsList"></div>
-
 </section>
-
 <footer class="footer">
-
   BISARCISTY UA · DRIVER COMMUNITY
-
   <div class="developer">Developed by Bondar Denis · 2026</div>
-
-  <button id="ownerLock" class="owner-lock hidden"
-    aria-label="Super Admin"
-    onclick="openOwnerLogin()">🔒</button>
-
+  <button id="ownerLock" class="owner-lock hidden" aria-label="Super Admin" onclick="openOwnerLogin()">🔒</button>
 </footer>
-
 </main>
-
 <div id="ownerModal" class="modal hidden">
-
   <div class="modal-box">
-
     <div class="toolbar">
       <h2>SUPER ADMIN</h2>
       <button class="modal-close" onclick="closeOwnerLogin()">✕</button>
     </div>
-
     <div class="field">
       <label for="ownerEmail" data-i18n="emailLabel">Email</label>
       <input id="ownerEmail" type="email" autocomplete="username">
     </div>
-
     <div class="field">
       <label for="ownerPassword" data-i18n="passwordLabel">Password</label>
       <input id="ownerPassword" type="password" autocomplete="current-password">
     </div>
-
-    <button id="ownerLoginButton" class="primary"
-      onclick="loginOwner()" data-i18n="enterButton">ACCEDI</button>
-
+    <button id="ownerLoginButton" class="primary" onclick="loginOwner()" data-i18n="enterButton">ACCEDI</button>
     <div class="message" id="ownerMessage"></div>
-
   </div>
-
 </div>
-
+<div id="photoModal" class="modal photo-view hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closePhoto()">
+  <img id="largePhoto" alt="">
+  <button class="secondary" id="photoClose" onclick="closePhoto()" data-i18n="closePhoto">CHIUDI</button>
+</div>
 <script type="module">
-
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  setPersistence,
-  browserLocalPersistence,
-  onAuthStateChanged
-} from
-"https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  serverTimestamp
-} from
-"https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBmVg0Suu-KV18DTULTIwZmU2KaqCIPi2Q",
   authDomain: "bisarcisty-ua.firebaseapp.com",
@@ -505,18 +518,13 @@ const firebaseConfig = {
   messagingSenderId: "475861042337",
   appId: "1:475861042337:web:1db70c4a4f2cf92c089ce0"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
 const OWNER_UID = "O214ToMJHfc2T2q2EiXaMnCNUXM2";
 const DRIVER_UID = "nSqnxgkqh6WCIDvAFz01pqHA7nd2";
-
 const DRIVER_EMAIL = "drivers@bisarcisty-ua.com";
-
 const translations = {
-
 it:{
 accessTitle:"ACCESSO",
 accessSubtitle:"Seleziona il tuo profilo",
@@ -587,9 +595,33 @@ coordsInfo:"Coordinate GPS",
 loading:"Caricamento...",
 connecting:"Accesso in corso...",
 saving:"Salvataggio in corso...",
-databaseError:"Errore Firebase. Controlla la connessione e i permessi."
+databaseError:"Errore Firebase. Controlla la connessione e i permessi.",
+driveWarning:"⚠️ NON USARE ALLA GUIDA!",
+extraInfo:"Informazioni aggiuntive",
+locationMethod:"Aggiungi posizione",
+methodGps:"📍 Geolocalizzazione",
+methodCoords:"🌐 Coordinate GPS",
+methodAddress:"🏠 Indirizzo con CAP",
+streetLabel:"Via / Strada",streetPlaceholder:"Nome della via",
+houseLabel:"Numero civico",housePlaceholder:"Es. 22 / A",
+capLabel:"CAP",capPlaceholder:"Es. 00100",
+addressHint:"Ricerca indirizzi in Italia. Usa la città inserita sopra.",
+findAddress:"CERCA INDIRIZZO",addressLoading:"Ricerca indirizzo in corso...",
+enterAddress:"Inserisci via, numero civico e CAP di 5 cifre.",
+addressNotFound:"Nessun indirizzo trovato. Controlla i dati o usa le coordinate GPS.",
+addressError:"Ricerca non disponibile. Riprova o usa le coordinate GPS.",
+chooseAddress:"Seleziona il risultato corretto; verifica via e civico.",
+addressChosen:"Indirizzo selezionato. Ora puoi salvarlo.",
+confirmAddress:"Cerca l'indirizzo e seleziona il risultato corretto prima di salvare.",
+addressInfo:"Indirizzo",selectedAddress:"Indirizzo selezionato",
+cargoTitle:"CARICO",cargoDescription:"Foto e schemi di carico",
+cargoSearchLabel:"CERCA CARICO",cargoSearchPlaceholder:"Forbice, Bigon, autista o descrizione",
+cargoAddTitle:"AGGIUNGI CARICO",cargoEditTitle:"MODIFICA CARICO",
+equipmentLabel:"Tipo di attrezzatura",authorLabel:"Nome autista",authorPlaceholder:"Nome dell'autista",
+cargoDescriptionPlaceholder:"Descrivi il carico...",photosLabel:"Foto (max 4)",photoCount:"Foto",photoProcessing:"Elaborazione foto in corso...",
+photoLimit:"Massimo 4 foto per carico.",photoError:"Impossibile elaborare la foto. Usa un'immagine JPG o PNG più piccola.",photoRemove:"RIMUOVI",openPhoto:"Ingrandisci foto",closePhoto:"CHIUDI",photoAlt:"Foto del carico",
+cargoSaveButton:"SALVA CARICO",equipmentRequired:"Seleziona Forbice o Bigon.",authorRequired:"Inserisci il nome dell'autista.",photoRequired:"Aggiungi almeno una foto.",cargoSaved:"Carico salvato correttamente.",cargoDeleted:"Carico eliminato.",confirmCargoDelete:"Vuoi davvero eliminare questo carico?",noCargo:"Nessun carico disponibile."
 },
-
 ua:{
 accessTitle:"ВХІД",
 accessSubtitle:"Виберіть свій профіль",
@@ -660,1053 +692,431 @@ coordsInfo:"GPS-координати",
 loading:"Завантаження...",
 connecting:"Виконується вхід...",
 saving:"Збереження...",
-databaseError:"Помилка Firebase. Перевірте підключення та дозволи."
+databaseError:"Помилка Firebase. Перевірте підключення та дозволи.",
+driveWarning:"⚠️ НЕ КОРИСТУЙСЯ ЗА КЕРМОМ!",
+extraInfo:"Додаткова інформація",
+locationMethod:"Додати місцезнаходження",
+methodGps:"📍 Поточна геолокація",
+methodCoords:"🌐 Ввести координати GPS",
+methodAddress:"🏠 Ввести адресу з CAP",
+streetLabel:"Назва вулиці",streetPlaceholder:"Вулиця / дорога",
+houseLabel:"Номер будинку",housePlaceholder:"Напр. 22 / A",
+capLabel:"Індекс (CAP)",capPlaceholder:"Напр. 00100",
+addressHint:"Пошук адрес в Італії. Використовується місто, введене вище.",
+findAddress:"ЗНАЙТИ АДРЕСУ",addressLoading:"Шукаємо адресу...",
+enterAddress:"Введіть вулицю, номер будинку та п'ятизначний CAP.",
+addressNotFound:"Адресу не знайдено. Перевірте дані або введіть GPS-координати.",
+addressError:"Пошук недоступний. Спробуйте ще раз або введіть GPS-координати.",
+chooseAddress:"Оберіть правильний результат; перевірте вулицю та номер будинку.",
+addressChosen:"Адресу вибрано. Тепер її можна зберегти.",
+confirmAddress:"Перед збереженням знайдіть адресу й оберіть правильний результат.",
+addressInfo:"Адреса",selectedAddress:"Вибрана адреса",
+cargoTitle:"ЗАВАНТАЖЕННЯ",cargoDescription:"Фото та схеми завантаження",
+cargoSearchLabel:"ПОШУК ЗАВАНТАЖЕННЯ",cargoSearchPlaceholder:"Forbice, Bigon, водій або опис",
+cargoAddTitle:"ДОДАТИ ЗАВАНТАЖЕННЯ",cargoEditTitle:"РЕДАГУВАТИ ЗАВАНТАЖЕННЯ",
+equipmentLabel:"Тип обладнання",authorLabel:"Ім'я водія",authorPlaceholder:"Введіть ім'я водія",
+cargoDescriptionPlaceholder:"Опишіть завантаження...",photosLabel:"Фото (макс. 4)",photoCount:"Фото",photoProcessing:"Обробляємо фотографії...",
+photoLimit:"Максимум 4 фотографії на завантаження.",photoError:"Не вдалося обробити фото. Виберіть менше зображення JPG або PNG.",photoRemove:"ВИДАЛИТИ",openPhoto:"Збільшити фото",closePhoto:"ЗАКРИТИ",photoAlt:"Фото завантаження",
+cargoSaveButton:"ЗБЕРЕГТИ ЗАВАНТАЖЕННЯ",equipmentRequired:"Виберіть Forbice або Bigon.",authorRequired:"Введіть ім'я водія.",photoRequired:"Додайте щонайменше одне фото.",cargoSaved:"Завантаження успішно збережено.",cargoDeleted:"Завантаження видалено.",confirmCargoDelete:"Ви справді хочете видалити це завантаження?",noCargo:"Завантажень поки немає."
 }
-
 };
-
 const $ = id => document.getElementById(id);
-
-function readStorage(key){
-  try{return localStorage.getItem(key)}
-  catch{return null}
-}
-
-function writeStorage(key,value){
-  try{localStorage.setItem(key,value)}
-  catch{}
-}
-
-let currentLang = readStorage("bisarcistyLanguage")==="ua"?"ua":"it";
-let currentRole = null;
-let currentSection = null;
-let locations = [];
-let editingId = null;
-let editingOriginal = null;
-let unsubscribe = null;
-let databaseLoading = true;
-let databaseError = false;
-let busy = false;
-let loginBusy = false;
-let formVersion = 0;
-
-function t(key){
-  return translations[currentLang][key] || key;
-}
-
-function sectionTitle(section){
-  return t({
-    parking:"parkingTitle",
-    dealer:"dealerTitle",
-    rental:"rentalTitle"
-  }[section]);
-}
-
-function roleText(){
-  return t(
-    currentRole==="owner"?"ownerLabel":
-    currentRole==="admin"?"adminLabel":"guestLabel"
-  );
-}
-
-function welcomeText(){
-  return t(
-    currentRole==="owner"?"welcomeOwner":
-    currentRole==="admin"?"welcomeAdmin":"welcomeGuest"
-  );
-}
-
-function showMessage(id,key){
-  $(id).dataset.key = key;
-  $(id).textContent = key?t(key):"";
-}
-
+function readStorage(key){try{return localStorage.getItem(key)}catch{return null}}
+function writeStorage(key,value){try{localStorage.setItem(key,value)}catch{}}
+let currentLang=readStorage('bisarcistyLanguage')==='ua'?'ua':'it';
+let currentRole=null,currentSection=null,locations=[],editingId=null,editingOriginal=null,unsubscribe=null;
+let databaseLoading=true,databaseError=false,busy=false,loginBusy=false,formVersion=0;
+let locationMethod=null,pendingLocation=false,confirmedAddress=null,addressCandidates=[],cargoEquipment='',cargoPhotos=[],photoBusy=false,openingSection=false;
+const GEO_URL='https://photon.komoot.io/api/';
+const geoCache=new Map();
+const addressFields=['street','houseNumber','postalCode','formattedAddress'];
+function t(key){return translations[currentLang][key]||key}
+function sectionTitle(section){return t({parking:'parkingTitle',dealer:'dealerTitle',rental:'rentalTitle',carico:'cargoTitle'}[section])}
+function roleText(){return t(currentRole==='owner'?'ownerLabel':currentRole==='admin'?'adminLabel':'guestLabel')}
+function welcomeText(){return t(currentRole==='owner'?'welcomeOwner':currentRole==='admin'?'welcomeAdmin':'welcomeGuest')}
+function showMessage(id,key){$(id).dataset.key=key;$(id).textContent=key?t(key):''}
+function setTextKey(id,key){$(id).dataset.i18n=key;$(id).textContent=t(key)}
 function setLang(lang){
-
-  currentLang = lang;
-  writeStorage("bisarcistyLanguage",lang);
-
-  document.documentElement.lang =
-    lang==="ua"?"uk":"it";
-
-  $("langIT").classList.toggle("active",lang==="it");
-  $("langUA").classList.toggle("active",lang==="ua");
-
-  document.querySelectorAll("[data-i18n]").forEach(el=>{
-    el.textContent = t(el.dataset.i18n);
-  });
-
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
-    el.placeholder = t(el.dataset.i18nPlaceholder);
-  });
-
-  ["loginMessage","ownerMessage","formMessage"].forEach(id=>{
-    if($(id).dataset.key){
-      $(id).textContent = t($(id).dataset.key);
-    }
-  });
-
-  if(currentRole){
-    $("welcomeText").textContent = welcomeText();
-  }
-
-  if(currentSection){
-    $("sectionHeading").textContent = sectionTitle(currentSection);
-    $("roleLabel").textContent = roleText();
-    renderLocations();
-  }
-
+  currentLang=lang;writeStorage('bisarcistyLanguage',lang);
+  document.documentElement.lang=lang==='ua'?'uk':'it';
+  $('langIT').classList.toggle('active',lang==='it');$('langUA').classList.toggle('active',lang==='ua');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder)});
+  ['loginMessage','ownerMessage','formMessage','cargoMessage'].forEach(id=>{if($(id).dataset.key)$(id).textContent=t($(id).dataset.key)});
+  if(currentRole)$('welcomeText').textContent=welcomeText();
+  if(currentSection){$('sectionHeading').textContent=sectionTitle(currentSection);$('roleLabel').textContent=roleText();renderLocations()}
+  updateCoordinateStatus();renderAddressResults();renderPhotoPreviews();
 }
-
-function isOwner(){
-  return currentRole==="owner" &&
-    auth.currentUser?.uid===OWNER_UID;
-}
-
-function isAdmin(){
-  return isOwner() || (
-    currentRole==="admin" &&
-    auth.currentUser?.uid===DRIVER_UID
-  );
-}
-
+function isOwner(){return currentRole==='owner'&&auth.currentUser?.uid===OWNER_UID}
+function isAdmin(){return isOwner()||(currentRole==='admin'&&auth.currentUser?.uid===DRIVER_UID)}
 function startDatabase(){
-
-  if(unsubscribe) unsubscribe();
-
-  databaseLoading = true;
-  databaseError = false;
-
-  unsubscribe = onSnapshot(
-    collection(db,"locations"),
-
-    snapshot=>{
-
-      locations = snapshot.docs.map(item=>({
-        ...item.data(),
-        id:item.id
-      }));
-
-      locations.sort((a,b)=>
-        (b.createdAt?.seconds || 0) -
-        (a.createdAt?.seconds || 0)
-      );
-
-      databaseLoading = false;
-      databaseError = false;
-
-      renderLocations();
-
-    },
-
-    error=>{
-
-      console.error(error);
-
-      databaseLoading = false;
-      databaseError = true;
-
-      renderLocations();
-
-    }
-  );
+  if(unsubscribe)unsubscribe();databaseLoading=true;databaseError=false;
+  unsubscribe=onSnapshot(collection(db,'locations'),snapshot=>{
+    locations=snapshot.docs.map(item=>({...item.data(),id:item.id}));
+    locations.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    databaseLoading=false;databaseError=false;renderLocations();
+  },error=>{console.error(error);databaseLoading=false;databaseError=true;renderLocations()});
 }
-
 function showLogin(){
-
-  if(unsubscribe){
-    unsubscribe();
-    unsubscribe = null;
-  }
-
-  locations = [];
-  currentRole = null;
-  currentSection = null;
-
-  [
-    "loadingScreen",
-    "homeScreen",
-    "contentScreen",
-    "passwordArea",
-    "ownerModal"
-  ].forEach(id=>$(id).classList.add("hidden"));
-
-  $("loginScreen").classList.remove("hidden");
-  $("ownerLock").classList.remove("hidden");
-
-  $("adminPassword").value = "";
-  $("ownerPassword").value = "";
-  $("searchInput").value = "";
-
-  clearForm();
+  if(unsubscribe){unsubscribe();unsubscribe=null}locations=[];currentRole=null;currentSection=null;
+  ['loadingScreen','homeScreen','contentScreen','passwordArea','ownerModal'].forEach(id=>$(id).classList.add('hidden'));
+  $('loginScreen').classList.remove('hidden');$('ownerLock').classList.remove('hidden');
+  $('adminPassword').value='';$('ownerPassword').value='';$('searchInput').value='';closePhoto();clearForm();
 }
-
 async function chooseRole(role){
-
-  if(loginBusy || busy) return;
-
-  if(role==="admin"){
-
-    $("passwordArea").classList.remove("hidden");
-    $("adminPassword").focus();
-
-    return;
-  }
-
-  loginBusy = true;
-
-  try{
-
-    await signOut(auth);
-
-    currentRole = "guest";
-
-    enterApp();
-
-  }catch(error){
-
-    console.error(error);
-
-    $("passwordArea").classList.remove("hidden");
-
-    showMessage("loginMessage","databaseError");
-
-  }finally{
-
-    loginBusy = false;
-
-  }
+  if(loginBusy||busy)return;
+  if(role==='admin'){$('passwordArea').classList.remove('hidden');$('adminPassword').focus();return}
+  loginBusy=true;
+  try{await signOut(auth);currentRole='guest';enterApp()}
+  catch(error){console.error(error);$('passwordArea').classList.remove('hidden');showMessage('loginMessage','databaseError')}
+  finally{loginBusy=false}
 }
-
 async function loginAdmin(){
-
-  if(loginBusy) return;
-
-  const password = $("adminPassword").value;
-
-  if(!password){
-    showMessage("loginMessage","passwordError");
-    return;
-  }
-
-  loginBusy = true;
-
-  $("loginButton").disabled = true;
-
-  showMessage("loginMessage","connecting");
-
+  if(loginBusy)return;const password=$('adminPassword').value;
+  if(!password){showMessage('loginMessage','passwordError');return}
+  loginBusy=true;$('loginButton').disabled=true;showMessage('loginMessage','connecting');
   try{
-
     await setPersistence(auth,browserLocalPersistence);
-
-    const result = await signInWithEmailAndPassword(
-      auth,
-      DRIVER_EMAIL,
-      password
-    );
-
-    if(result.user.uid!==DRIVER_UID){
-
-      await signOut(auth);
-
-      showMessage("loginMessage","accessDenied");
-
-      return;
-    }
-
-    currentRole = "admin";
-
-    enterApp();
-
-  }catch(error){
-
-    console.error(error);
-
-    showMessage(
-      "loginMessage",
-      error.code==="auth/network-request-failed"
-        ?"databaseError":"passwordError"
-    );
-
-  }finally{
-
-    loginBusy = false;
-    $("loginButton").disabled = false;
-
-  }
+    const result=await signInWithEmailAndPassword(auth,DRIVER_EMAIL,password);
+    if(result.user.uid!==DRIVER_UID){await signOut(auth);showMessage('loginMessage','accessDenied');return}
+    currentRole='admin';enterApp();
+  }catch(error){console.error(error);showMessage('loginMessage',error.code==='auth/network-request-failed'?'databaseError':'passwordError')}
+  finally{loginBusy=false;$('loginButton').disabled=false}
 }
-
-function openOwnerLogin(){
-
-  if(loginBusy || busy || currentRole) return;
-
-  $("ownerModal").classList.remove("hidden");
-
-  showMessage("ownerMessage","");
-
-  $("ownerEmail").focus();
-}
-
-function closeOwnerLogin(){
-
-  if(loginBusy) return;
-
-  $("ownerModal").classList.add("hidden");
-  $("ownerPassword").value = "";
-
-  showMessage("ownerMessage","");
-}
-
+function openOwnerLogin(){if(loginBusy||busy||currentRole)return;$('ownerModal').classList.remove('hidden');showMessage('ownerMessage','');$('ownerEmail').focus()}
+function closeOwnerLogin(){if(loginBusy)return;$('ownerModal').classList.add('hidden');$('ownerPassword').value='';showMessage('ownerMessage','')}
 async function loginOwner(){
-
-  if(loginBusy) return;
-
-  const email = $("ownerEmail").value.trim();
-  const password = $("ownerPassword").value;
-
-  if(!email || !password){
-
-    showMessage("ownerMessage","passwordError");
-
-    return;
-  }
-
-  loginBusy = true;
-
-  $("ownerLoginButton").disabled = true;
-
-  showMessage("ownerMessage","connecting");
-
+  if(loginBusy)return;const email=$('ownerEmail').value.trim(),password=$('ownerPassword').value;
+  if(!email||!password){showMessage('ownerMessage','passwordError');return}
+  loginBusy=true;$('ownerLoginButton').disabled=true;showMessage('ownerMessage','connecting');
   try{
-
     await setPersistence(auth,browserLocalPersistence);
-
-    const result = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    if(result.user.uid!==OWNER_UID){
-
-      await signOut(auth);
-
-      showMessage("ownerMessage","accessDenied");
-
-      return;
-    }
-
-    currentRole = "owner";
-
-    enterApp();
-
-  }catch(error){
-
-    console.error(error);
-
-    showMessage(
-      "ownerMessage",
-      error.code==="auth/network-request-failed"
-        ?"databaseError":"passwordError"
-    );
-
-  }finally{
-
-    loginBusy = false;
-    $("ownerLoginButton").disabled = false;
-
-  }
+    const result=await signInWithEmailAndPassword(auth,email,password);
+    if(result.user.uid!==OWNER_UID){await signOut(auth);showMessage('ownerMessage','accessDenied');return}
+    currentRole='owner';enterApp();
+  }catch(error){console.error(error);showMessage('ownerMessage',error.code==='auth/network-request-failed'?'databaseError':'passwordError')}
+  finally{loginBusy=false;$('ownerLoginButton').disabled=false}
 }
-
 function enterApp(){
-
-  currentSection = null;
-
-  [
-    "loadingScreen",
-    "loginScreen",
-    "contentScreen",
-    "passwordArea",
-    "ownerModal",
-    "ownerLock"
-  ].forEach(id=>$(id).classList.add("hidden"));
-
-  $("homeScreen").classList.remove("hidden");
-
-  $("welcomeText").textContent = welcomeText();
-
-  $("adminPassword").value = "";
-  $("ownerPassword").value = "";
-
-  showMessage("loginMessage","");
-  showMessage("ownerMessage","");
-
-  clearForm();
-
-  startDatabase();
+  currentSection=null;
+  ['loadingScreen','loginScreen','contentScreen','passwordArea','ownerModal','ownerLock'].forEach(id=>$(id).classList.add('hidden'));
+  $('homeScreen').classList.remove('hidden');$('welcomeText').textContent=welcomeText();
+  $('adminPassword').value='';$('ownerPassword').value='';showMessage('loginMessage','');showMessage('ownerMessage','');clearForm();startDatabase();
 }
-
 async function logout(){
-
-  if(busy || loginBusy) return;
-
-  loginBusy = true;
-
-  try{
-
-    await signOut(auth);
-
-    showLogin();
-
-  }catch(error){
-
-    console.error(error);
-
-    alert(t("databaseError"));
-
-  }finally{
-
-    loginBusy = false;
-
-  }
+  if(busy||loginBusy||photoBusy)return;loginBusy=true;
+  try{await signOut(auth);showLogin()}catch(error){console.error(error);alert(t('databaseError'))}finally{loginBusy=false}
 }
-
 function goHome(){
-
-  if(busy) return;
-
-  clearForm();
-
-  currentSection = null;
-
-  $("contentScreen").classList.add("hidden");
-  $("homeScreen").classList.remove("hidden");
+  if(busy||photoBusy)return;clearForm();closePhoto();currentSection=null;
+  $('contentScreen').classList.add('hidden');$('homeScreen').classList.remove('hidden');
 }
-
+function openSectionLed(button,section){
+  if(!currentRole||busy||loginBusy||openingSection)return;
+  openingSection=true;const role=currentRole;button.classList.add('led-active');
+  setTimeout(()=>{button.classList.remove('led-active');openingSection=false;if(currentRole===role&&!loginBusy&&!$('homeScreen').classList.contains('hidden'))openSection(section)},180);
+}
 function openSection(section){
-
-  if(!currentRole || busy) return;
-
-  currentSection = section;
-
-  $("homeScreen").classList.add("hidden");
-  $("contentScreen").classList.remove("hidden");
-
-  $("sectionHeading").textContent = sectionTitle(section);
-  $("roleLabel").textContent = roleText();
-
-  $("addArea").classList.toggle("hidden",!isAdmin());
-
-  $("businessFields").classList.toggle(
-    "hidden",section==="parking"
-  );
-
-  $("searchInput").value = "";
-
-  clearForm();
-
-  renderLocations();
+  if(!currentRole||busy||photoBusy||!['parking','dealer','rental','carico'].includes(section))return;
+  currentSection=section;
+  $('homeScreen').classList.add('hidden');$('contentScreen').classList.remove('hidden');
+  $('sectionHeading').textContent=sectionTitle(section);$('roleLabel').textContent=roleText();
+  const cargo=section==='carico';
+  $('addArea').classList.toggle('hidden',!isAdmin()||cargo);
+  $('cargoArea').classList.toggle('hidden',!isAdmin()||!cargo);
+  $('businessFields').classList.toggle('hidden',section==='parking');
+  setTextKey('searchLabel',cargo?'cargoSearchLabel':'searchLabel');
+  $('searchInput').dataset.i18nPlaceholder=cargo?'cargoSearchPlaceholder':'searchPlaceholder';
+  $('searchInput').placeholder=t($('searchInput').dataset.i18nPlaceholder);$('searchInput').value='';clearForm();renderLocations();
 }
-
+function refreshControls(){
+  $('saveButton').disabled=busy||pendingLocation;
+  $('gpsButton').disabled=busy||pendingLocation;
+  $('addressSearch').disabled=busy||pendingLocation;
+  $('cargoSave').disabled=busy||photoBusy;
+  $('cargoFiles').disabled=busy||photoBusy;
+}
 function clearForm(){
-
-  if(busy) return;
-
-  formVersion++;
-
-  [
-    "placeName",
-    "placeCity",
-    "placePhone",
-    "placeSpecialist",
-    "placeDescription",
-    "placeLat",
-    "placeLng"
-  ].forEach(id=>$(id).value="");
-
-  editingId = null;
-  editingOriginal = null;
-
-  $("formTitle").dataset.i18n = "addTitle";
-  $("formTitle").textContent = t("addTitle");
-
-  $("saveButton").dataset.i18n = "saveButton";
-  $("saveButton").textContent = t("saveButton");
-
-  $("cancelEdit").classList.add("hidden");
-
-  showMessage("formMessage","");
+  if(busy||photoBusy)return;formVersion++;pendingLocation=false;
+  ['placeName','placeCity','placePhone','placeSpecialist','placeDescription','placeLat','placeLng','placeStreet','placeHouse','placeCap','cargoAuthor','cargoDescription','cargoFiles'].forEach(id=>$(id).value='');
+  editingId=null;editingOriginal=null;confirmedAddress=null;addressCandidates=[];locationMethod=null;cargoEquipment='';cargoPhotos=[];
+  $('businessFields').open=false;$('locationFold').open=false;
+  setTextKey('formTitle','addTitle');setTextKey('saveButton','saveButton');$('cancelEdit').classList.add('hidden');
+  setTextKey('cargoFormTitle','cargoAddTitle');setTextKey('cargoSave','cargoSaveButton');$('cargoCancel').classList.add('hidden');
+  showMessage('formMessage','');showMessage('cargoMessage','');renderMethod();renderAddressResults();renderEquipment();renderPhotoPreviews();refreshControls();
 }
-
-async function addLocation(){
-
-  if(!isAdmin() || busy || !currentSection) return;
-
-  const name = $("placeName").value.trim();
-  const city = $("placeCity").value.trim();
-
-  const phone = $("placePhone").value.trim();
-  const specialist = $("placeSpecialist").value.trim();
-  const description = $("placeDescription").value.trim();
-
-  const latValue = $("placeLat").value.trim();
-  const lngValue = $("placeLng").value.trim();
-
-  if(!name){
-    return showMessage("formMessage","enterName");
-  }
-
-  if(!city){
-    return showMessage("formMessage","enterCity");
-  }
-
-  if(Boolean(latValue)!==Boolean(lngValue)){
-    return showMessage("formMessage","bothCoordinates");
-  }
-
-  let lat = null;
-  let lng = null;
-
-  if(latValue && lngValue){
-
-    lat = Number(latValue);
-    lng = Number(lngValue);
-
-    if(
-      !Number.isFinite(lat) ||
-      !Number.isFinite(lng) ||
-      lat < -90 || lat > 90 ||
-      lng < -180 || lng > 180
-    ){
-      return showMessage("formMessage","invalidCoordinates");
-    }
-
-  }
-
-  const data = {
-    type:currentSection,
-    name,
-    city,
-    phone:currentSection==="parking"?"":phone,
-    specialist:currentSection==="parking"?"":specialist,
-    description:currentSection==="parking"?"":description,
-    lat,
-    lng
-  };
-
-  busy = true;
-
-  $("saveButton").disabled = true;
-
-  showMessage("formMessage","saving");
-
-  try{
-
-    if(editingId){
-
-      const changes = {};
-
-      Object.keys(data).forEach(key=>{
-
-        if(key==="type") return;
-
-        if(
-          currentSection==="parking" &&
-          ["phone","specialist","description"].includes(key)
-        ) return;
-
-        if(data[key]!==editingOriginal[key]){
-          changes[key] = data[key];
-        }
-
-      });
-
-      // Keep GPS coordinates together.
-      if("lat" in changes || "lng" in changes){
-        changes.lat = lat;
-        changes.lng = lng;
-      }
-
-      if(Object.keys(changes).length){
-
-        changes.updatedAt = serverTimestamp();
-
-        await updateDoc(
-          doc(db,"locations",editingId),
-          changes
-        );
-
-      }
-
-    }else{
-
-      await addDoc(
-        collection(db,"locations"),
-        {
-          ...data,
-          createdAt:serverTimestamp(),
-          updatedAt:serverTimestamp()
-        }
-      );
-
-    }
-
-    busy = false;
-
-    clearForm();
-
-    showMessage("formMessage","saved");
-
-  }catch(error){
-
-    console.error(error);
-
-    showMessage("formMessage","databaseError");
-
-  }finally{
-
-    busy = false;
-
-    $("saveButton").disabled = false;
-
-  }
+function renderMethod(){
+  const methods={gps:['methodGps','gpsPanel'],coords:['methodCoords','coordinatesPanel'],address:['methodAddress','addressPanel']};
+  Object.entries(methods).forEach(([method,[button,panel]])=>{
+    const active=method===locationMethod;$(button).classList.toggle('active',active);$(button).setAttribute('aria-pressed',String(active));$(panel).classList.toggle('hidden',!active);
+  });updateCoordinateStatus();
 }
-
-function editLocation(item){
-
-  if(!isAdmin() || busy) return;
-
-  formVersion++;
-
-  editingId = item.id;
-
-  editingOriginal = {
-    name:String(item.name || "").trim(),
-    city:String(getCity(item)).trim(),
-    phone:String(item.phone || "").trim(),
-    specialist:String(item.specialist || "").trim(),
-    description:String(item.description || "").trim(),
-    lat:hasCoordinates(item)?Number(item.lat):null,
-    lng:hasCoordinates(item)?Number(item.lng):null
-  };
-
-  $("placeName").value = editingOriginal.name;
-  $("placeCity").value = editingOriginal.city;
-  $("placePhone").value = editingOriginal.phone;
-  $("placeSpecialist").value = editingOriginal.specialist;
-  $("placeDescription").value = editingOriginal.description;
-  $("placeLat").value = editingOriginal.lat ?? "";
-  $("placeLng").value = editingOriginal.lng ?? "";
-
-  $("formTitle").dataset.i18n = "editTitle";
-  $("formTitle").textContent = t("editTitle");
-
-  $("saveButton").dataset.i18n = "updateButton";
-  $("saveButton").textContent = t("updateButton");
-
-  $("cancelEdit").classList.remove("hidden");
-
-  showMessage("formMessage","");
-
-  $("addArea").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
+function setMethod(method){
+  if(!isAdmin()||busy||!['gps','coords','address'].includes(method)||method===locationMethod)return;
+  formVersion++;pendingLocation=false;addressCandidates=[];locationMethod=method;
+  renderMethod();renderAddressResults();refreshControls();showMessage('formMessage','');
 }
-
-async function deleteLocation(id){
-
-  if(!isOwner() || busy) return;
-
-  if(!confirm(t("confirmDelete"))) return;
-
-  busy = true;
-
-  try{
-
-    await deleteDoc(doc(db,"locations",id));
-
-    busy = false;
-
-    if(editingId===id) clearForm();
-
-    showMessage("formMessage","deleted");
-
-  }catch(error){
-
-    console.error(error);
-
-    showMessage("formMessage","databaseError");
-
-  }finally{
-
-    busy = false;
-
-  }
+function addressInput(){return {street:$('placeStreet').value.trim(),houseNumber:$('placeHouse').value.trim(),postalCode:$('placeCap').value.trim(),city:$('placeCity').value.trim()}}
+function addressKey(a=addressInput()){return JSON.stringify([a.street,a.houseNumber,a.postalCode,a.city].map(v=>v.trim().toLocaleLowerCase()))}
+function invalidateAddress(){
+  if(busy)return;
+  if(locationMethod==='address'||confirmedAddress){formVersion++;pendingLocation=false;confirmedAddress=null;addressCandidates=[];renderAddressResults();refreshControls();showMessage('formMessage','');}
 }
-
-function getCity(item){
-  return item.city || item.address || "";
+function updateCoordinateStatus(){
+  const lat=$('placeLat').value,lng=$('placeLng').value;
+  $('coordinateStatus').classList.toggle('hidden',!lat||!lng||locationMethod===null||locationMethod==='coords');
+  $('coordinateStatus').textContent=t('coordsInfo')+': '+lat+', '+lng;
+  const selected=confirmedAddress&&confirmedAddress.key===addressKey();
+  $('chosenAddress').classList.toggle('hidden',!selected);
+  $('chosenAddress').textContent=selected?t('selectedAddress')+': '+confirmedAddress.label:'';
 }
-
-function hasCoordinates(item){
-
-  return item.lat!==null &&
-    item.lat!==undefined &&
-    item.lat!=="" &&
-    item.lng!==null &&
-    item.lng!==undefined &&
-    item.lng!=="" &&
-    Number.isFinite(Number(item.lat)) &&
-    Number.isFinite(Number(item.lng)) &&
-    Math.abs(Number(item.lat))<=90 &&
-    Math.abs(Number(item.lng))<=180;
-}
-
-function getMapUrl(item){
-
-  const destination = hasCoordinates(item)
-    ? item.lat+","+item.lng
-    : [item.name,getCity(item)].filter(Boolean).join(", ");
-
-  return "https://www.google.com/maps/dir/?api=1&destination="+
-    encodeURIComponent(destination);
-}
-
-function makeInfo(label,value){
-
-  const line = document.createElement("div");
-  line.className = "info-line";
-
-  const strong = document.createElement("strong");
-  strong.textContent = label+": ";
-
-  const text = document.createElement("span");
-  text.textContent = value;
-
-  line.append(strong,text);
-
-  return line;
-}
-
-function showEmpty(key){
-
-  const empty = document.createElement("div");
-
-  empty.className = "panel empty";
-  empty.textContent = t(key);
-
-  $("locationsList").appendChild(empty);
-}
-
-function renderLocations(){
-
-  if(!currentSection) return;
-
-  const list = $("locationsList");
-
-  list.innerHTML = "";
-
-  if(databaseLoading){
-    showEmpty("loading");
-    return;
-  }
-
-  if(databaseError){
-    showEmpty("databaseError");
-    return;
-  }
-
-  const search = $("searchInput").value
-    .trim()
-    .toLocaleLowerCase();
-
-  const filtered = locations.filter(item=>{
-
-    if(item.type!==currentSection) return false;
-
-    if(!search) return true;
-
-    return [
-      item.name,
-      getCity(item),
-      item.phone,
-      item.specialist,
-      item.description
-    ].join(" ").toLocaleLowerCase().includes(search);
-
-  });
-
-  if(!filtered.length){
-
-    showEmpty(search?"noResults":"noLocations");
-
-    return;
-  }
-
-  filtered.forEach(item=>{
-
-    const card = document.createElement("div");
-    card.className = "location";
-
-    const top = document.createElement("div");
-    top.className = "location-top";
-
-    const details = document.createElement("div");
-
-    const name = document.createElement("div");
-    name.className = "location-name";
-    name.textContent = item.name || "";
-
-    const city = document.createElement("div");
-    city.className = "location-city";
-    city.textContent = "📍 "+getCity(item);
-
-    details.append(name,city);
-
-    if(hasCoordinates(item)){
-
-      const coords = document.createElement("div");
-
-      coords.className = "location-coords";
-
-      coords.textContent =
-        t("coordsInfo")+": "+item.lat+", "+item.lng;
-
-      details.appendChild(coords);
-    }
-
-    top.appendChild(details);
-
-    card.appendChild(top);
-
-    if(item.type==="dealer" || item.type==="rental"){
-
-      const info = document.createElement("div");
-      info.className = "location-info";
-
-      if(item.phone){
-
-        info.appendChild(
-          makeInfo(t("phoneInfo"),item.phone)
-        );
-
-      }
-
-      if(item.specialist){
-
-        info.appendChild(
-          makeInfo(t("specialistInfo"),item.specialist)
-        );
-
-      }
-
-      if(item.description){
-
-        info.appendChild(
-          makeInfo(t("descriptionInfo"),item.description)
-        );
-
-      }
-
-      if(info.children.length){
-
-        card.appendChild(info);
-
-      }
-    }
-
-    const buttons = document.createElement("div");
-    buttons.className = "location-buttons";
-
-    const map = document.createElement("a");
-
-    map.href = getMapUrl(item);
-    map.target = "_blank";
-    map.rel = "noopener noreferrer";
-    map.textContent = "📍 "+t("mapButton");
-
-    buttons.appendChild(map);
-
-    if(item.phone){
-
-      const call = document.createElement("a");
-
-      call.href = "tel:"+
-        String(item.phone).replace(/[^\d+]/g,"");
-
-      call.className = "phone-link";
-      call.textContent = "☎ "+t("callButton");
-
-      buttons.appendChild(call);
-    }
-
-    if(isAdmin()){
-
-      const edit = document.createElement("button");
-
-      edit.className = "secondary";
-      edit.textContent = "✎ "+t("editButton");
-      edit.onclick = ()=>editLocation(item);
-
-      buttons.appendChild(edit);
-    }
-
-    if(isOwner()){
-
-      const del = document.createElement("button");
-
-      del.className = "danger";
-      del.textContent = "✕ "+t("deleteButton");
-      del.onclick = ()=>deleteLocation(item.id);
-
-      buttons.appendChild(del);
-    }
-
-    card.appendChild(buttons);
-
-    list.appendChild(card);
-
-  });
-}
-
 function getCurrentLocation(){
-
-  if(!isAdmin() || busy) return;
-
-  showMessage("formMessage","gpsLoading");
-
-  if(!navigator.geolocation){
-
-    showMessage("formMessage","gpsUnsupported");
-
-    return;
-  }
-
-  const version = ++formVersion;
-
-  navigator.geolocation.getCurrentPosition(
-
-    position=>{
-
-      if(version!==formVersion || !isAdmin() || busy) return;
-
-      $("placeLat").value =
-        position.coords.latitude.toFixed(7);
-
-      $("placeLng").value =
-        position.coords.longitude.toFixed(7);
-
-      showMessage("formMessage","gpsSuccess");
-
-    },
-
-    ()=>{
-
-      if(version!==formVersion) return;
-
-      showMessage("formMessage","gpsError");
-
-    },
-
-    {
-      enableHighAccuracy:true,
-      timeout:15000,
-      maximumAge:0
-    }
-
-  );
+  if(!isAdmin()||busy||pendingLocation||locationMethod!=='gps')return;
+  if(!navigator.geolocation){showMessage('formMessage','gpsUnsupported');return}
+  showMessage('formMessage','gpsLoading');const version=++formVersion;pendingLocation=true;refreshControls();
+  navigator.geolocation.getCurrentPosition(position=>{
+    if(version!==formVersion||!isAdmin()||busy)return;
+    pendingLocation=false;confirmedAddress=null;addressCandidates=[];
+    $('placeLat').value=position.coords.latitude.toFixed(7);$('placeLng').value=position.coords.longitude.toFixed(7);
+    updateCoordinateStatus();renderAddressResults();refreshControls();showMessage('formMessage','gpsSuccess');
+  },()=>{if(version!==formVersion)return;pendingLocation=false;refreshControls();showMessage('formMessage','gpsError')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
-
-Object.assign(window,{
-  setLang,
-  chooseRole,
-  loginAdmin,
-  openOwnerLogin,
-  closeOwnerLogin,
-  loginOwner,
-  logout,
-  goHome,
-  openSection,
-  renderLocations,
-  addLocation,
-  clearForm,
-  getCurrentLocation
-});
-
-$("adminPassword").addEventListener("keydown",event=>{
-
-  if(event.key==="Enter") loginAdmin();
-
-});
-
-$("ownerPassword").addEventListener("keydown",event=>{
-
-  if(event.key==="Enter") loginOwner();
-
-});
-
+function renderAddressResults(){
+  const target=$('addressResults');target.replaceChildren();
+  addressCandidates.forEach(candidate=>{
+    const button=document.createElement('button');button.type='button';button.className='secondary geo-result';button.textContent=candidate.label;
+    button.onclick=()=>chooseAddress(candidate);target.appendChild(button);
+  });updateCoordinateStatus();
+}
+function chooseAddress(candidate){
+  if(!isAdmin()||busy||pendingLocation||locationMethod!=='address'||candidate.key!==addressKey())return;
+  confirmedAddress=candidate;$('placeLat').value=String(candidate.lat);$('placeLng').value=String(candidate.lng);
+  addressCandidates=[];renderAddressResults();showMessage('formMessage','addressChosen');
+}
+async function searchAddress(){
+  if(!isAdmin()||busy||pendingLocation||locationMethod!=='address')return;
+  const a=addressInput();if(!a.city)return showMessage('formMessage','enterCity');
+  if(!a.street||!a.houseNumber||!/^\d{5}$/.test(a.postalCode))return showMessage('formMessage','enterAddress');
+  const key=addressKey(a),version=++formVersion;pendingLocation=true;confirmedAddress=null;addressCandidates=[];renderAddressResults();refreshControls();showMessage('formMessage','addressLoading');
+  try{
+    let candidates=geoCache.get(key);
+    if(!candidates){
+      const params=new URLSearchParams({q:`${a.street} ${a.houseNumber}, ${a.postalCode} ${a.city}, Italia`,limit:'8',lang:'it'});
+      const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
+      let json;
+      try{const response=await fetch(GEO_URL+'?'+params,{signal:controller.signal,credentials:'omit'});if(!response.ok)throw Error('Geocoder '+response.status);json=await response.json()}finally{clearTimeout(timeout)}
+      candidates=(Array.isArray(json.features)?json.features:[]).flatMap(feature=>{
+        const p=feature.properties||{},coords=feature.geometry?.coordinates||[];
+        const [lng,lat]=coords;
+        if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||String(p.countrycode||'').toUpperCase()!=='IT')return [];
+        // Never silently substitute a town/street centre for a requested house number.
+        if(!p.housenumber||!p.street)return [];
+        const normalize=s=>String(s||'').toLocaleLowerCase().replace(/\s+/g,'');
+        if(normalize(p.housenumber)!==normalize(a.houseNumber))return [];
+        if(p.postcode&&String(p.postcode)!==a.postalCode)return [];
+        const label=[`${p.street} ${p.housenumber}`,[p.postcode,p.city||p.locality||p.district||a.city].filter(Boolean).join(' '),p.state,p.country].filter(Boolean).join(', ');
+        return [{key,label,lat:Number(lat.toFixed(7)),lng:Number(lng.toFixed(7))}];
+      });
+      if(candidates.length)geoCache.set(key,candidates);
+    }
+    if(version!==formVersion||locationMethod!=='address'||!isAdmin())return;
+    addressCandidates=candidates;renderAddressResults();showMessage('formMessage',candidates.length?'chooseAddress':'addressNotFound');
+  }catch(error){console.error(error);if(version===formVersion)showMessage('formMessage','addressError')}
+  finally{if(version===formVersion){pendingLocation=false;refreshControls()}}
+}
+function storedAddress(item){return Object.fromEntries(addressFields.map(key=>[key,String(item?.[key]||'').trim()]))}
+function readCoordinates(){
+  const a=$('placeLat').value.trim(),b=$('placeLng').value.trim();
+  if(Boolean(a)!==Boolean(b))return {error:'bothCoordinates'};
+  if(!a&&!b)return {lat:null,lng:null};
+  const lat=Number(a),lng=Number(b);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return {error:'invalidCoordinates'};
+  return {lat,lng};
+}
+async function addLocation(){
+  if(!isAdmin()||busy||pendingLocation||!currentSection||currentSection==='carico')return;
+  const name=$('placeName').value.trim(),city=$('placeCity').value.trim();
+  const phone=$('placePhone').value.trim(),specialist=$('placeSpecialist').value.trim(),description=$('placeDescription').value.trim();
+  if(!name)return showMessage('formMessage','enterName');if(!city)return showMessage('formMessage','enterCity');
+  const coords=readCoordinates();if(coords.error)return showMessage('formMessage',coords.error);
+  const {lat,lng}=coords;
+  let address=storedAddress(null);
+  if(locationMethod==='address'){
+    if(!confirmedAddress||confirmedAddress.key!==addressKey()||lat===null||lng===null||lat!==confirmedAddress.lat||lng!==confirmedAddress.lng){$('locationFold').open=true;return showMessage('formMessage','confirmAddress')}
+    const a=addressInput();address={street:a.street,houseNumber:a.houseNumber,postalCode:a.postalCode,formattedAddress:confirmedAddress.label};
+  }else if(editingOriginal&&lat===editingOriginal.lat&&lng===editingOriginal.lng&&city===editingOriginal.city){address=storedAddress(editingOriginal)}
+  const data={type:currentSection,name,city,phone:currentSection==='parking'?'':phone,specialist:currentSection==='parking'?'':specialist,description:currentSection==='parking'?'':description,lat,lng};
+  // Legacy address/city fields remain untouched. Only add the new address fields when needed.
+  for(const key of addressFields){if(address[key]||editingOriginal?.[key])data[key]=address[key]}
+  busy=true;refreshControls();showMessage('formMessage','saving');
+  try{
+    if(editingId){
+      const changes={};Object.keys(data).forEach(key=>{
+        if(key==='type')return;if(currentSection==='parking'&&['phone','specialist','description'].includes(key))return;
+        if(data[key]!==editingOriginal[key])changes[key]=data[key];
+      });
+      if('lat'in changes||'lng'in changes){changes.lat=lat;changes.lng=lng}
+      if(Object.keys(changes).length){changes.updatedAt=serverTimestamp();await updateDoc(doc(db,'locations',editingId),changes)}
+    }else{await addDoc(collection(db,'locations'),{...data,createdAt:serverTimestamp(),updatedAt:serverTimestamp()})}
+    busy=false;clearForm();showMessage('formMessage','saved');
+  }catch(error){console.error(error);showMessage('formMessage','databaseError')}
+  finally{busy=false;refreshControls()}
+}
+function editLocation(item){
+  if(!isAdmin()||busy||photoBusy)return;clearForm();editingId=item.id;
+  editingOriginal={name:String(item.name||'').trim(),city:String(getCity(item)).trim(),phone:String(item.phone||'').trim(),specialist:String(item.specialist||'').trim(),description:String(item.description||'').trim(),lat:hasCoordinates(item)?Number(item.lat):null,lng:hasCoordinates(item)?Number(item.lng):null,...storedAddress(item)};
+  const fields={placeName:'name',placeCity:'city',placePhone:'phone',placeSpecialist:'specialist',placeDescription:'description',placeLat:'lat',placeLng:'lng',placeStreet:'street',placeHouse:'houseNumber',placeCap:'postalCode'};
+  Object.entries(fields).forEach(([id,key])=>$(id).value=editingOriginal[key]??'');
+  if(editingOriginal.street&&editingOriginal.houseNumber&&editingOriginal.postalCode&&hasCoordinates(item)){
+    locationMethod='address';confirmedAddress={key:addressKey(),label:editingOriginal.formattedAddress||[editingOriginal.street,editingOriginal.houseNumber,editingOriginal.postalCode,editingOriginal.city].join(' '),lat:editingOriginal.lat,lng:editingOriginal.lng};
+  }else if(hasCoordinates(item)){locationMethod='coords'}
+  renderMethod();renderAddressResults();setTextKey('formTitle','editTitle');setTextKey('saveButton','updateButton');$('cancelEdit').classList.remove('hidden');
+  $('addArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function deleteLocation(id){
+  if(!isOwner()||busy||photoBusy)return;
+  const cargo=currentSection==='carico',message=cargo?'cargoMessage':'formMessage';
+  if(!confirm(t(cargo?'confirmCargoDelete':'confirmDelete')))return;
+  busy=true;refreshControls();
+  try{await deleteDoc(doc(db,'locations',id));busy=false;if(editingId===id)clearForm();showMessage(message,cargo?'cargoDeleted':'deleted')}
+  catch(error){console.error(error);showMessage(message,'databaseError')}
+  finally{busy=false;refreshControls()}
+}
+function getCity(item){return item.city||item.address||''}
+function hasCoordinates(item){return item.lat!==null&&item.lat!==undefined&&item.lat!==''&&item.lng!==null&&item.lng!==undefined&&item.lng!==''&&Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lng))&&Math.abs(Number(item.lat))<=90&&Math.abs(Number(item.lng))<=180}
+function getMapUrl(item){
+  const destination=hasCoordinates(item)?item.lat+','+item.lng:item.formattedAddress||[item.name,getCity(item)].filter(Boolean).join(', ');
+  return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination);
+}
+function makeInfo(label,value){
+  const line=document.createElement('div');line.className='info-line';const strong=document.createElement('strong');strong.textContent=label+': ';const text=document.createElement('span');text.textContent=value;line.append(strong,text);return line;
+}
+function showEmpty(key){const empty=document.createElement('div');empty.className='panel empty';empty.textContent=t(key);$('locationsList').appendChild(empty)}
+function renderLocations(){
+  if(!currentSection)return;const list=$('locationsList');list.innerHTML='';
+  if(databaseLoading){showEmpty('loading');return}if(databaseError){showEmpty('databaseError');return}
+  const search=$('searchInput').value.trim().toLocaleLowerCase();
+  const filtered=locations.filter(item=>{
+    if(item.type!==currentSection)return false;if(!search)return true;
+    const values=item.type==='carico'?[item.equipment,item.author,item.description]:[item.name,getCity(item),item.phone,item.specialist,item.description,item.street,item.houseNumber,item.postalCode,item.formattedAddress];
+    return values.join(' ').toLocaleLowerCase().includes(search);
+  });
+  if(!filtered.length){showEmpty(search?'noResults':currentSection==='carico'?'noCargo':'noLocations');return}
+  filtered.forEach(item=>{
+    if(item.type==='carico'){list.appendChild(renderCargoCard(item));return}
+    const card=document.createElement('div');card.className='location';
+    const top=document.createElement('div');top.className='location-top';const details=document.createElement('div');
+    const name=document.createElement('div');name.className='location-name';name.textContent=item.name||'';
+    const city=document.createElement('div');city.className='location-city';city.textContent='📍 '+getCity(item);details.append(name,city);
+    if(hasCoordinates(item)){const coords=document.createElement('div');coords.className='location-coords';coords.textContent=t('coordsInfo')+': '+item.lat+', '+item.lng;details.appendChild(coords)}
+    top.appendChild(details);card.appendChild(top);
+    const info=document.createElement('div');info.className='location-info';
+    if(item.formattedAddress)info.appendChild(makeInfo(t('addressInfo'),item.formattedAddress));
+    if(item.type==='dealer'||item.type==='rental'){
+      if(item.phone)info.appendChild(makeInfo(t('phoneInfo'),item.phone));if(item.specialist)info.appendChild(makeInfo(t('specialistInfo'),item.specialist));if(item.description)info.appendChild(makeInfo(t('descriptionInfo'),item.description));
+    }
+    if(info.children.length)card.appendChild(info);
+    const buttons=document.createElement('div');buttons.className='location-buttons';
+    const map=document.createElement('a');map.href=getMapUrl(item);map.target='_blank';map.rel='noopener noreferrer';map.textContent='📍 '+t('mapButton');buttons.appendChild(map);
+    if(item.phone){const call=document.createElement('a');call.href='tel:'+String(item.phone).replace(/[^\d+]/g,'');call.className='phone-link';call.textContent='☎ '+t('callButton');buttons.appendChild(call)}
+    appendAdminButtons(buttons,item,editLocation);card.appendChild(buttons);list.appendChild(card);
+  });
+}
+function appendAdminButtons(buttons,item,editHandler){
+  if(isAdmin()){const edit=document.createElement('button');edit.className='secondary';edit.textContent='✎ '+t('editButton');edit.onclick=()=>editHandler(item);buttons.appendChild(edit)}
+  if(isOwner()){const del=document.createElement('button');del.className='danger';del.textContent='✕ '+t('deleteButton');del.onclick=()=>deleteLocation(item.id);buttons.appendChild(del)}
+}
+// CARICO: every post is a separate document in the existing locations collection.
+// JPEGs are compressed below 180,000 characters each to fit the 1 MiB Firestore limit.
+const MAX_PHOTOS=4,MAX_PHOTO_CHARS=180000;
+function validPhoto(value){return typeof value==='string'&&value.length<=MAX_PHOTO_CHARS&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value)}
+function getPhotos(item){return Array.isArray(item?.photos)?item.photos.filter(validPhoto).slice(0,MAX_PHOTOS):[]}
+function setEquipment(value){if(!isAdmin()||busy||photoBusy||!['Forbice','Bigon'].includes(value))return;cargoEquipment=value;renderEquipment()}
+function renderEquipment(){['Forbice','Bigon'].forEach(value=>{const el=$('equipment'+value);el.classList.toggle('active',cargoEquipment===value);el.setAttribute('aria-pressed',String(cargoEquipment===value))})}
+function openPhoto(src){if(!validPhoto(src))return;$('largePhoto').src=src;$('largePhoto').alt=t('photoAlt');$('photoModal').classList.remove('hidden');$('photoClose').focus()}
+function closePhoto(){$('photoModal').classList.add('hidden');$('largePhoto').removeAttribute('src')}
+function createPhotoButton(src){
+  const button=document.createElement('button');button.type='button';button.className='photo-button';button.setAttribute('aria-label',t('openPhoto'));
+  const image=document.createElement('img');image.src=src;image.alt=t('photoAlt');image.loading='lazy';button.appendChild(image);button.onclick=()=>openPhoto(src);return button;
+}
+function renderPhotoPreviews(){
+  $('photoCount').textContent=t('photoCount')+': '+cargoPhotos.length+' / '+MAX_PHOTOS;
+  const grid=$('photoPreviews');grid.replaceChildren();cargoPhotos.forEach((src,i)=>{
+    const cell=document.createElement('div');cell.className='photo-cell';cell.appendChild(createPhotoButton(src));
+    const remove=document.createElement('button');remove.type='button';remove.className='secondary photo-remove';remove.textContent=t('photoRemove');remove.disabled=busy||photoBusy;
+    remove.onclick=()=>{if(busy||photoBusy)return;cargoPhotos.splice(i,1);renderPhotoPreviews();showMessage('cargoMessage','')};cell.appendChild(remove);grid.appendChild(cell);
+  });
+}
+async function compressPhoto(file){
+  if(!file.type.startsWith('image/')||file.size>30*1024*1024)throw Error('Invalid image');
+  const url=URL.createObjectURL(file);let image;
+  try{
+    image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url});
+    if(!image.naturalWidth||!image.naturalHeight)throw Error('Invalid size');
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
+    for(const maxEdge of [1600,1300,1050,850,650,480,320]){
+      const scale=Math.min(1,maxEdge/Math.max(image.naturalWidth,image.naturalHeight));
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      for(const quality of [.84,.72,.6,.48]){const data=canvas.toDataURL('image/jpeg',quality);if(validPhoto(data))return data}
+    }
+    throw Error('Image too large');
+  }finally{URL.revokeObjectURL(url)}
+}
+async function addPhotos(input){
+  if(!isAdmin()||currentSection!=='carico'||busy||photoBusy){input.value='';return}
+  const files=Array.from(input.files||[]);input.value='';if(!files.length)return;
+  const available=MAX_PHOTOS-cargoPhotos.length;if(available<=0||files.length>available){showMessage('cargoMessage','photoLimit');return}
+  const version=formVersion;photoBusy=true;refreshControls();renderPhotoPreviews();showMessage('cargoMessage','photoProcessing');
+  try{const compressed=[];for(const file of files)compressed.push(await compressPhoto(file));if(version===formVersion&&isAdmin()){cargoPhotos.push(...compressed);showMessage('cargoMessage','')}}
+  catch(error){console.error(error);if(version===formVersion)showMessage('cargoMessage','photoError')}
+  finally{photoBusy=false;refreshControls();renderPhotoPreviews()}
+}
+async function saveCargo(){
+  if(!isAdmin()||currentSection!=='carico'||busy||photoBusy)return;
+  const author=$('cargoAuthor').value.trim(),description=$('cargoDescription').value.trim();
+  if(!['Forbice','Bigon'].includes(cargoEquipment))return showMessage('cargoMessage','equipmentRequired');
+  if(!author)return showMessage('cargoMessage','authorRequired');
+  if(!cargoPhotos.length)return showMessage('cargoMessage','photoRequired');
+  if(cargoPhotos.length>MAX_PHOTOS||!cargoPhotos.every(validPhoto))return showMessage('cargoMessage','photoError');
+  const data={type:'carico',equipment:cargoEquipment,author,description,photos:[...cargoPhotos]};
+  busy=true;refreshControls();renderPhotoPreviews();showMessage('cargoMessage','saving');
+  try{
+    if(editingId){const changes={};for(const key of ['equipment','author','description','photos']){if(JSON.stringify(data[key])!==JSON.stringify(editingOriginal[key]))changes[key]=data[key]}
+      if(Object.keys(changes).length)await updateDoc(doc(db,'locations',editingId),{...changes,updatedAt:serverTimestamp()});
+    }else{await addDoc(collection(db,'locations'),{...data,createdAt:serverTimestamp(),updatedAt:serverTimestamp()})}
+    busy=false;clearForm();showMessage('cargoMessage','cargoSaved');
+  }catch(error){console.error(error);showMessage('cargoMessage','databaseError')}
+  finally{busy=false;refreshControls();renderPhotoPreviews()}
+}
+function editCargo(item){
+  if(!isAdmin()||busy||photoBusy)return;clearForm();editingId=item.id;
+  editingOriginal={equipment:String(item.equipment||''),author:String(item.author||''),description:String(item.description||''),photos:getPhotos(item)};
+  cargoEquipment=editingOriginal.equipment;cargoPhotos=[...editingOriginal.photos];$('cargoAuthor').value=editingOriginal.author;$('cargoDescription').value=editingOriginal.description;
+  renderEquipment();renderPhotoPreviews();setTextKey('cargoFormTitle','cargoEditTitle');setTextKey('cargoSave','updateButton');$('cargoCancel').classList.remove('hidden');$('cargoArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderCargoCard(item){
+  const card=document.createElement('div');card.className='location';
+  const name=document.createElement('div');name.className='location-name';name.textContent=item.equipment||t('cargoTitle');card.appendChild(name);
+  const author=document.createElement('div');author.className='location-city';author.textContent=t('authorLabel')+': '+String(item.author||'');card.appendChild(author);
+  if(item.description){const info=document.createElement('div');info.className='location-info';info.appendChild(makeInfo(t('descriptionInfo'),item.description));card.appendChild(info)}
+  const photos=getPhotos(item);if(photos.length){const grid=document.createElement('div');grid.className='photo-grid';photos.forEach(src=>grid.appendChild(createPhotoButton(src)));card.appendChild(grid)}
+  if(isAdmin()){const buttons=document.createElement('div');buttons.className='location-buttons';appendAdminButtons(buttons,item,editCargo);card.appendChild(buttons)}return card;
+}
+Object.assign(window,{setLang,chooseRole,loginAdmin,openOwnerLogin,closeOwnerLogin,loginOwner,logout,goHome,openSection,openSectionLed,renderLocations,addLocation,clearForm,getCurrentLocation,setMethod,searchAddress,setEquipment,addPhotos,saveCargo,closePhoto});
+$('adminPassword').addEventListener('keydown',event=>{if(event.key==='Enter')loginAdmin()});
+$('ownerPassword').addEventListener('keydown',event=>{if(event.key==='Enter')loginOwner()});
+['placeCity','placeStreet','placeHouse','placeCap'].forEach(id=>$(id).addEventListener('input',invalidateAddress));
+['placeLat','placeLng'].forEach(id=>$(id).addEventListener('input',()=>{confirmedAddress=null;updateCoordinateStatus()}));
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('photoModal').classList.contains('hidden'))closePhoto()});
 setLang(currentLang);
-
-// Restore saved Firebase login automatically.
-
 onAuthStateChanged(auth,async user=>{
-
-  if(loginBusy) return;
-
-  if(user?.uid===OWNER_UID){
-
-    if(currentRole!=="owner"){
-
-      currentRole = "owner";
-
-      enterApp();
-
-    }
-
-  }else if(user?.uid===DRIVER_UID){
-
-    if(currentRole!=="admin"){
-
-      currentRole = "admin";
-
-      enterApp();
-
-    }
-
-  }else if(user){
-
-    try{
-
-      await signOut(auth);
-
-    }catch(error){
-
-      console.error(error);
-
-    }
-
-    showLogin();
-
-  }else if(currentRole!=="guest"){
-
-    showLogin();
-
-  }
-
-},error=>{
-
-  console.error(error);
-
-  showLogin();
-
-  $("passwordArea").classList.remove("hidden");
-
-  showMessage("loginMessage","databaseError");
-
-});
-
+  if(loginBusy)return;
+  if(user?.uid===OWNER_UID){if(currentRole!=='owner'){currentRole='owner';enterApp()}}
+  else if(user?.uid===DRIVER_UID){if(currentRole!=='admin'){currentRole='admin';enterApp()}}
+  else if(user){try{await signOut(auth)}catch(error){console.error(error)}showLogin()}
+  else if(currentRole!=='guest'){showLogin()}
+},error=>{console.error(error);showLogin();$('passwordArea').classList.remove('hidden');showMessage('loginMessage','databaseError')});
 </script>
-
 </body>
 </html>
