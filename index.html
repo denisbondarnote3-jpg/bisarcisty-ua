@@ -292,11 +292,39 @@ input:focus,textarea:focus {border-color:var(--cyan)}
 .photo-view .secondary {align-self:center}
 #cargoArea {scroll-margin-top:85px}
 .equipment-grid {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+
+/* Seasonal decoration: no change to the original navigation or data. */
+.logo {position:relative;display:inline-block}
+.logo .holiday-hat {position:absolute;top:-11px;left:-4px;width:27px;height:20px;transform:rotate(-25deg);pointer-events:none;filter:drop-shadow(0 1px 2px #0007)}
+.holiday-hat::before {content:"";position:absolute;left:2px;bottom:3px;width:21px;height:17px;background:linear-gradient(125deg,#ff6d6a,#d71930 65%,#a00b24);border-radius:68% 28% 22% 12%;transform:skewX(-11deg)}
+.holiday-hat::after {content:"";position:absolute;left:0;bottom:0;width:25px;height:7px;background:linear-gradient(#fff,#d5edfb);border-radius:9px}
+.holiday-hat i {position:absolute;z-index:1;right:-3px;top:-1px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #26465a60}
+.holiday-tree {position:relative;width:158px;height:190px;margin:17px auto 0;pointer-events:none;filter:drop-shadow(0 5px 12px #0005)}
+.tree-glow {position:absolute;inset:23px -17px 0;background:radial-gradient(ellipse,#32bda52a,transparent 71%)}
+.tree-star {position:absolute;top:0;left:64px;width:30px;height:30px;background:linear-gradient(145deg,#fff3a8,#f5b52f 70%);clip-path:polygon(50% 0,61% 36%,100% 38%,69% 61%,79% 100%,50% 77%,21% 100%,31% 61%,0 38%,39% 36%);filter:drop-shadow(0 0 7px #ffd45e);z-index:5}
+.tree-trunk {position:absolute;bottom:10px;left:68px;width:22px;height:35px;background:linear-gradient(90deg,#513520,#916041,#603b24);border-radius:3px}
+.tree-layer {position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(115deg,#28885b 5%,#126545 52%,#0b4337 100%);clip-path:polygon(50% 0,62% 24%,58% 24%,78% 51%,70% 51%,92% 78%,82% 78%,100% 100%,0 100%,18% 78%,8% 78%,30% 51%,22% 51%,42% 24%,38% 24%);border-radius:0 0 16% 16%}
+.tree-layer.bottom {width:150px;height:117px;top:53px;z-index:1}
+.tree-layer.middle {width:121px;height:98px;top:33px;z-index:2}
+.tree-layer.top {width:88px;height:77px;top:15px;z-index:3}
+.tree-garland {position:absolute;z-index:4;border-bottom:2px solid #e5c779;border-radius:0 0 50% 50%;height:24px;transform:rotate(-11deg);opacity:.85}
+.tree-garland.g1 {top:59px;left:50px;width:59px}
+.tree-garland.g2 {top:95px;left:34px;width:91px}
+.tree-garland.g3 {top:130px;left:15px;width:128px}
+.tree-light {position:absolute;z-index:4;left:var(--x);top:var(--y);width:7px;height:7px;border-radius:50%;background:var(--light);box-shadow:0 0 7px 2px var(--light);animation:holidayTwinkle 2.6s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes holidayTwinkle {0%,20%{opacity:.55;scale:.85}75%,100%{opacity:1;scale:1.15}}
+.tree-base {position:absolute;bottom:4px;left:10px;width:138px;height:15px;border-radius:50%;background:linear-gradient(#e9f4fd,#a5c6e2);z-index:2}
+#homeScreen .section-card {position:relative;overflow:hidden;padding-top:20px}
+#homeScreen .section-card::before {content:"";position:absolute;top:0;left:0;right:0;height:14px;pointer-events:none;background:radial-gradient(ellipse at 10% 1%,#f8fcff 0 49%,transparent 53%) 0 0/43px 13px repeat-x,radial-gradient(ellipse at 50% 0%,#dcebf7 0 51%,transparent 56%) 13px 0/47px 16px repeat-x,linear-gradient(#f8fcff,#e6f4ff 4px,transparent 5px);filter:drop-shadow(0 2px 2px #0e223b55)}
+.holiday-snow {position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.holiday-flake {position:absolute;top:-38px;left:var(--x);font-family:Arial,sans-serif;font-size:var(--size);color:#effbff;opacity:var(--opacity);text-shadow:0 0 3px #e6faff99;animation:holidayFall var(--duration) linear infinite;animation-delay:var(--delay);will-change:transform}
+@keyframes holidayFall {0%{transform:translate3d(0,-20px,0) rotate(0)}40%{transform:translate3d(22px,42vh,0) rotate(95deg)}75%{transform:translate3d(-18px,79vh,0) rotate(170deg)}100%{transform:translate3d(16px,calc(100vh + 65px),0) rotate(250deg)}}
+@media(prefers-reduced-motion:reduce){.holiday-snow{display:none}.tree-light{animation:none}}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="logo">BISARCISTY <span>UA</span></div>
+  <div class="logo">BISARCISTY <span>UA</span><span class="holiday-hat" aria-hidden="true"><i></i></span></div>
   <div class="languages">
     <button class="lang-btn active" id="langIT" onclick="setLang('it')">🇮🇹 IT</button>
     <button class="lang-btn" id="langUA" onclick="setLang('ua')">🇺🇦 UA</button>
@@ -318,6 +346,28 @@ input:focus,textarea:focus {border-color:var(--cyan)}
     </div>
     <button id="loginButton" class="primary" onclick="loginAdmin()" data-i18n="enterButton">ACCEDI</button>
     <div class="message" id="loginMessage"></div>
+  </div>
+  <div class="holiday-tree" aria-hidden="true">
+    <i class="tree-glow"></i><i class="tree-trunk"></i><i class="tree-base"></i>
+    <i class="tree-layer bottom"></i><i class="tree-layer middle"></i><i class="tree-layer top"></i>
+    <i class="tree-star"></i><i class="tree-garland g1"></i><i class="tree-garland g2"></i><i class="tree-garland g3"></i>
+    <i class="tree-light" style="--x:75px;--y:35px;--light:#ffdc62;--delay:-0.00s"></i>
+    <i class="tree-light" style="--x:57px;--y:58px;--light:#ff596d;--delay:-0.39s"></i>
+    <i class="tree-light" style="--x:90px;--y:58px;--light:#76deff;--delay:-0.78s"></i>
+    <i class="tree-light" style="--x:46px;--y:78px;--light:#87f7ba;--delay:-1.17s"></i>
+    <i class="tree-light" style="--x:105px;--y:77px;--light:#ffdc62;--delay:-1.56s"></i>
+    <i class="tree-light" style="--x:65px;--y:87px;--light:#ff596d;--delay:-1.95s"></i>
+    <i class="tree-light" style="--x:80px;--y:99px;--light:#76deff;--delay:-2.34s"></i>
+    <i class="tree-light" style="--x:36px;--y:109px;--light:#87f7ba;--delay:-0.13s"></i>
+    <i class="tree-light" style="--x:122px;--y:109px;--light:#ffdc62;--delay:-0.52s"></i>
+    <i class="tree-light" style="--x:52px;--y:120px;--light:#ff596d;--delay:-0.91s"></i>
+    <i class="tree-light" style="--x:96px;--y:124px;--light:#76deff;--delay:-1.30s"></i>
+    <i class="tree-light" style="--x:72px;--y:136px;--light:#87f7ba;--delay:-1.69s"></i>
+    <i class="tree-light" style="--x:22px;--y:147px;--light:#ffdc62;--delay:-2.08s"></i>
+    <i class="tree-light" style="--x:133px;--y:147px;--light:#ff596d;--delay:-2.47s"></i>
+    <i class="tree-light" style="--x:46px;--y:151px;--light:#76deff;--delay:-0.26s"></i>
+    <i class="tree-light" style="--x:112px;--y:153px;--light:#87f7ba;--delay:-0.65s"></i>
+    <i class="tree-light" style="--x:83px;--y:160px;--light:#ffdc62;--delay:-1.04s"></i>
   </div>
 </section>
 <section id="homeScreen" class="hidden">
@@ -352,6 +402,40 @@ input:focus,textarea:focus {border-color:var(--cyan)}
         </button>
       </div>
     </div>
+  </div>
+  <div class="holiday-snow" aria-hidden="true">
+    <span class="holiday-flake" style="--x:99.36%;--size:23px;--opacity:0.36;--duration:14.12s;--delay:-13.44s">❄</span>
+    <span class="holiday-flake" style="--x:3.38%;--size:22px;--opacity:0.48;--duration:10.06s;--delay:-2.66s">❅</span>
+    <span class="holiday-flake" style="--x:5.76%;--size:23px;--opacity:0.51;--duration:14.38s;--delay:-10.96s">❆</span>
+    <span class="holiday-flake" style="--x:8.72%;--size:20px;--opacity:0.33;--duration:16.72s;--delay:-3.35s">•</span>
+    <span class="holiday-flake" style="--x:12.23%;--size:28px;--opacity:0.35;--duration:12.82s;--delay:-3.83s">❄</span>
+    <span class="holiday-flake" style="--x:14.64%;--size:20px;--opacity:0.64;--duration:16.79s;--delay:-6.82s">❅</span>
+    <span class="holiday-flake" style="--x:18.44%;--size:21px;--opacity:0.67;--duration:13.37s;--delay:-8.02s">❆</span>
+    <span class="holiday-flake" style="--x:21.48%;--size:28px;--opacity:0.54;--duration:9.48s;--delay:-4.75s">•</span>
+    <span class="holiday-flake" style="--x:24.99%;--size:18px;--opacity:0.34;--duration:15.25s;--delay:-9.87s">❄</span>
+    <span class="holiday-flake" style="--x:28.74%;--size:28px;--opacity:0.54;--duration:9.62s;--delay:-8.77s">❅</span>
+    <span class="holiday-flake" style="--x:30.65%;--size:23px;--opacity:0.65;--duration:10.70s;--delay:-8.92s">❆</span>
+    <span class="holiday-flake" style="--x:34.69%;--size:28px;--opacity:0.32;--duration:12.49s;--delay:-1.90s">•</span>
+    <span class="holiday-flake" style="--x:36.66%;--size:24px;--opacity:0.35;--duration:14.01s;--delay:-12.75s">❄</span>
+    <span class="holiday-flake" style="--x:40.88%;--size:13px;--opacity:0.75;--duration:15.23s;--delay:-2.02s">❅</span>
+    <span class="holiday-flake" style="--x:44.13%;--size:28px;--opacity:0.45;--duration:16.02s;--delay:-6.48s">❆</span>
+    <span class="holiday-flake" style="--x:46.65%;--size:25px;--opacity:0.59;--duration:9.60s;--delay:-3.46s">•</span>
+    <span class="holiday-flake" style="--x:49.67%;--size:22px;--opacity:0.71;--duration:14.71s;--delay:-6.38s">❄</span>
+    <span class="holiday-flake" style="--x:53.52%;--size:26px;--opacity:0.32;--duration:15.84s;--delay:-2.58s">❅</span>
+    <span class="holiday-flake" style="--x:56.73%;--size:26px;--opacity:0.24;--duration:14.04s;--delay:-7.81s">❆</span>
+    <span class="holiday-flake" style="--x:60.03%;--size:13px;--opacity:0.64;--duration:13.16s;--delay:-10.14s">•</span>
+    <span class="holiday-flake" style="--x:62.34%;--size:28px;--opacity:0.69;--duration:11.93s;--delay:-9.98s">❄</span>
+    <span class="holiday-flake" style="--x:66.30%;--size:20px;--opacity:0.33;--duration:15.23s;--delay:-11.95s">❅</span>
+    <span class="holiday-flake" style="--x:69.67%;--size:22px;--opacity:0.50;--duration:14.71s;--delay:-11.47s">❆</span>
+    <span class="holiday-flake" style="--x:71.06%;--size:18px;--opacity:0.75;--duration:11.49s;--delay:-6.02s">•</span>
+    <span class="holiday-flake" style="--x:75.86%;--size:15px;--opacity:0.32;--duration:10.73s;--delay:-6.14s">❄</span>
+    <span class="holiday-flake" style="--x:79.12%;--size:22px;--opacity:0.30;--duration:10.46s;--delay:-3.91s">❅</span>
+    <span class="holiday-flake" style="--x:80.97%;--size:21px;--opacity:0.73;--duration:9.25s;--delay:-6.66s">❆</span>
+    <span class="holiday-flake" style="--x:84.17%;--size:26px;--opacity:0.63;--duration:11.97s;--delay:-11.91s">•</span>
+    <span class="holiday-flake" style="--x:86.52%;--size:14px;--opacity:0.53;--duration:16.37s;--delay:-6.58s">❄</span>
+    <span class="holiday-flake" style="--x:89.80%;--size:24px;--opacity:0.31;--duration:10.91s;--delay:-7.38s">❅</span>
+    <span class="holiday-flake" style="--x:93.63%;--size:23px;--opacity:0.67;--duration:9.41s;--delay:-2.45s">❆</span>
+    <span class="holiday-flake" style="--x:97.53%;--size:15px;--opacity:0.35;--duration:15.09s;--delay:-1.14s">•</span>
   </div>
 </section>
 <section id="contentScreen" class="hidden">
@@ -434,6 +518,7 @@ input:focus,textarea:focus {border-color:var(--cyan)}
             <button id="addressSearch" class="secondary" onclick="searchAddress()" data-i18n="findAddress">CERCA INDIRIZZO</button>
             <div id="addressResults" class="geo-results"></div>
             <p id="chosenAddress" class="geo-note hidden"></p>
+            <p class="geo-note hidden" id="addressMapWrap"><a id="addressMap" target="_blank" rel="noopener noreferrer" data-i18n="mapPreview">VERIFICA SULLA MAPPA</a></p>
             <p class="geo-note"><a href="https://photon.komoot.io/" target="_blank" rel="noopener noreferrer">Photon</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
           </div>
           <div id="coordinateStatus" class="geo-note hidden"></div>
@@ -613,7 +698,7 @@ addressError:"Ricerca non disponibile. Riprova o usa le coordinate GPS.",
 chooseAddress:"Seleziona il risultato corretto; verifica via e civico.",
 addressChosen:"Indirizzo selezionato. Ora puoi salvarlo.",
 confirmAddress:"Cerca l'indirizzo e seleziona il risultato corretto prima di salvare.",
-addressInfo:"Indirizzo",selectedAddress:"Indirizzo selezionato",
+addressInfo:"Indirizzo",selectedAddress:"Indirizzo selezionato",capUnverified:"CAP non disponibile nel database: verifica sulla mappa.",mapPreview:"VERIFICA SULLA MAPPA",
 cargoTitle:"CARICO",cargoDescription:"Foto e schemi di carico",
 cargoSearchLabel:"CERCA CARICO",cargoSearchPlaceholder:"Forbice, Bigon, autista o descrizione",
 cargoAddTitle:"AGGIUNGI CARICO",cargoEditTitle:"MODIFICA CARICO",
@@ -710,7 +795,7 @@ addressError:"Пошук недоступний. Спробуйте ще раз 
 chooseAddress:"Оберіть правильний результат; перевірте вулицю та номер будинку.",
 addressChosen:"Адресу вибрано. Тепер її можна зберегти.",
 confirmAddress:"Перед збереженням знайдіть адресу й оберіть правильний результат.",
-addressInfo:"Адреса",selectedAddress:"Вибрана адреса",
+addressInfo:"Адреса",selectedAddress:"Вибрана адреса",capUnverified:"CAP відсутній у базі: перевірте адресу на карті.",mapPreview:"ПЕРЕВІРИТИ НА КАРТІ",
 cargoTitle:"ЗАВАНТАЖЕННЯ",cargoDescription:"Фото та схеми завантаження",
 cargoSearchLabel:"ПОШУК ЗАВАНТАЖЕННЯ",cargoSearchPlaceholder:"Forbice, Bigon, водій або опис",
 cargoAddTitle:"ДОДАТИ ЗАВАНТАЖЕННЯ",cargoEditTitle:"РЕДАГУВАТИ ЗАВАНТАЖЕННЯ",
@@ -868,7 +953,10 @@ function updateCoordinateStatus(){
   $('coordinateStatus').textContent=t('coordsInfo')+': '+lat+', '+lng;
   const selected=confirmedAddress&&confirmedAddress.key===addressKey();
   $('chosenAddress').classList.toggle('hidden',!selected);
-  $('chosenAddress').textContent=selected?t('selectedAddress')+': '+confirmedAddress.label:'';
+  $('chosenAddress').textContent=selected?t('selectedAddress')+': '+confirmedAddress.label+(confirmedAddress.capUnverified?' — '+t('capUnverified'):''):'';
+  $('addressMapWrap').classList.toggle('hidden',!selected);
+  if(selected)$('addressMap').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(confirmedAddress.lat+','+confirmedAddress.lng);
+  else $('addressMap').removeAttribute('href');
 }
 function getCurrentLocation(){
   if(!isAdmin()||busy||pendingLocation||locationMethod!=='gps')return;
@@ -884,7 +972,7 @@ function getCurrentLocation(){
 function renderAddressResults(){
   const target=$('addressResults');target.replaceChildren();
   addressCandidates.forEach(candidate=>{
-    const button=document.createElement('button');button.type='button';button.className='secondary geo-result';button.textContent=candidate.label;
+    const button=document.createElement('button');button.type='button';button.className='secondary geo-result';button.textContent=candidate.label+(candidate.capUnverified?' — '+t('capUnverified'):'');
     button.onclick=()=>chooseAddress(candidate);target.appendChild(button);
   });updateCoordinateStatus();
 }
@@ -892,6 +980,46 @@ function chooseAddress(candidate){
   if(!isAdmin()||busy||pendingLocation||locationMethod!=='address'||candidate.key!==addressKey())return;
   confirmedAddress=candidate;$('placeLat').value=String(candidate.lat);$('placeLng').value=String(candidate.lng);
   addressCandidates=[];renderAddressResults();showMessage('formMessage','addressChosen');
+}
+// Exact address search: structured fields, free text with CAP, then no-CAP fallback.
+// Do not use a street/town centre or a conflicting CAP as a house-number result.
+function normalizeGeo(value){
+  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+}
+function streetParts(value){
+  const normalized=normalizeGeo(value);
+  const match=normalized.match(/^(via|viale|v le|v|piazza|p zza|pza|piazzale|p le|corso|c so|strada|sda|vicolo|largo)\s+(.*)$/);
+  if(!match)return {type:'',name:normalized};
+  const aliases={v:'via','v le':'viale','p zza':'piazza',pza:'piazza','p le':'piazzale','c so':'corso',sda:'strada'};
+  return {type:aliases[match[1]]||match[1],name:match[2]};
+}
+function sameStreet(left,right){
+  const a=streetParts(left),b=streetParts(right);
+  return a.name===b.name&&(!a.type||!b.type||a.type===b.type);
+}
+function normalizeHouse(value){return normalizeGeo(value).replace(/\s+/g,'')}
+function normalizeCity(value){return normalizeGeo(String(value||'').replace(/\s*\([a-z]{2}\)\s*$/i,''))}
+function photonCandidates(json,a,key){
+  const features=Array.isArray(json?.features)?json.features:[];
+  return features.flatMap(feature=>{
+    const p=feature.properties||{},[lng,lat]=feature.geometry?.coordinates||[];
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||String(p.countrycode||'').toUpperCase()!=='IT')return [];
+    if(!p.housenumber||!p.street||normalizeHouse(p.housenumber)!==normalizeHouse(a.houseNumber))return [];
+    if(!sameStreet(p.street,a.street))return [];
+    if(![p.city,p.locality,p.district,p.county,p.town,p.village,p.municipality].some(city=>normalizeCity(city)===normalizeCity(a.city)))return [];
+    const postcode=String(p.postcode||'').trim();
+    if(postcode&&postcode!==a.postalCode)return [];
+    const label=[p.street+' '+p.housenumber,[postcode,p.city||p.locality||p.district||a.city].filter(Boolean).join(' '),p.state,p.country].filter(Boolean).join(', ');
+    return [{key,label,lat:Number(lat.toFixed(7)),lng:Number(lng.toFixed(7)),capUnverified:!postcode}];
+  });
+}
+async function requestPhoton(url,params){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
+  try{
+    const response=await fetch(url+'?'+new URLSearchParams({...params,countrycode:'IT',limit:'12',lang:'it'}),{signal:controller.signal,credentials:'omit'});
+    if(!response.ok){const error=Error('Geocoder '+response.status);error.status=response.status;throw error}
+    return await response.json();
+  }finally{clearTimeout(timeout)}
 }
 async function searchAddress(){
   if(!isAdmin()||busy||pendingLocation||locationMethod!=='address')return;
@@ -901,22 +1029,26 @@ async function searchAddress(){
   try{
     let candidates=geoCache.get(key);
     if(!candidates){
-      const params=new URLSearchParams({q:`${a.street} ${a.houseNumber}, ${a.postalCode} ${a.city}, Italia`,limit:'8',lang:'it'});
-      const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
-      let json;
-      try{const response=await fetch(GEO_URL+'?'+params,{signal:controller.signal,credentials:'omit'});if(!response.ok)throw Error('Geocoder '+response.status);json=await response.json()}finally{clearTimeout(timeout)}
-      candidates=(Array.isArray(json.features)?json.features:[]).flatMap(feature=>{
-        const p=feature.properties||{},coords=feature.geometry?.coordinates||[];
-        const [lng,lat]=coords;
-        if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||String(p.countrycode||'').toUpperCase()!=='IT')return [];
-        // Never silently substitute a town/street centre for a requested house number.
-        if(!p.housenumber||!p.street)return [];
-        const normalize=s=>String(s||'').toLocaleLowerCase().replace(/\s+/g,'');
-        if(normalize(p.housenumber)!==normalize(a.houseNumber))return [];
-        if(p.postcode&&String(p.postcode)!==a.postalCode)return [];
-        const label=[`${p.street} ${p.housenumber}`,[p.postcode,p.city||p.locality||p.district||a.city].filter(Boolean).join(' '),p.state,p.country].filter(Boolean).join(', ');
-        return [{key,label,lat:Number(lat.toFixed(7)),lng:Number(lng.toFixed(7))}];
-      });
+      const requests=[
+        [GEO_URL,{q:a.street+' '+a.houseNumber+', '+a.city+' '+a.postalCode}],
+        [new URL('/structured',GEO_URL).href,{street:a.street,housenumber:a.houseNumber,city:a.city,postcode:a.postalCode}],
+        [GEO_URL,{q:a.street+' '+a.houseNumber+', '+a.city}]
+      ];
+      const matches=new Map();let successful=0,lastError=null;
+      for(const [url,params] of requests){
+        if(version!==formVersion||locationMethod!=='address'||!isAdmin())return;
+        try{
+          const json=await requestPhoton(url,params);successful++;
+          if(version!==formVersion||locationMethod!=='address'||!isAdmin())return;
+          for(const candidate of photonCandidates(json,a,key)){
+            const id=candidate.lat+','+candidate.lng,previous=matches.get(id);
+            if(!previous||previous.capUnverified&&!candidate.capUnverified)matches.set(id,candidate);
+          }
+          if([...matches.values()].some(candidate=>!candidate.capUnverified))break;
+        }catch(error){lastError=error;if(error.status===429||error.status===403)break;}
+      }
+      candidates=[...matches.values()].sort((a,b)=>Number(a.capUnverified)-Number(b.capUnverified));
+      if(!successful&&lastError)throw lastError;
       if(candidates.length)geoCache.set(key,candidates);
     }
     if(version!==formVersion||locationMethod!=='address'||!isAdmin())return;
