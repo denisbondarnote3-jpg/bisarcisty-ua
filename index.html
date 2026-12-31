@@ -966,7 +966,7 @@ async function editFullCargo(item){
 }
 // Aggregate guest entries per UTC day. No visitor IDs or addresses in the counter.
 // Enable only after deploying the restricted dailyVisits rules.
-const visitStatsEnabled=false;
+const visitStatsEnabled=true;
 function statsDay(){return Math.floor(Date.now()/86400000)}
 function recordVisit(){
   const day=String(statsDay()),key='bisarcisty.lastVisitUTC';
