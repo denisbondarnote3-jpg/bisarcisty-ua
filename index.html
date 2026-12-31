@@ -377,6 +377,10 @@ input:focus,textarea:focus {border-color:var(--cyan)}
       <button class="secondary" onclick="logout()" data-i18n="exitButton">ESCI</button>
     </div>
     <p class="subtitle" id="welcomeText"></p>
+    <div id="visitStats" class="hidden">
+      <button class="secondary" id="readStats" data-i18n="stats"></button>
+      <p class="subtitle" id="statsOutput" aria-live="polite"></p>
+    </div>
     <div class="home-sections">
       <p class="drive-warning" data-i18n="driveWarning">⚠️ NON USARE ALLA GUIDA!</p>
       <div class="section-grid">
@@ -561,6 +565,7 @@ input:focus,textarea:focus {border-color:var(--cyan)}
       <div class="message" id="cargoMessage" role="status" aria-live="polite"></div>
     </div>
   </div>
+  <button class="secondary hidden" id="refreshCargo" data-i18n="refreshCargo"></button>
   <div id="locationsList"></div>
 </section>
 <footer class="footer">
@@ -594,7 +599,7 @@ input:focus,textarea:focus {border-color:var(--cyan)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getDocFromCache, getDocFromServer, setDoc, increment, query, where, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBmVg0Suu-KV18DTULTIwZmU2KaqCIPi2Q",
   authDomain: "bisarcisty-ua.firebaseapp.com",
@@ -605,12 +610,14 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+const db = initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 const OWNER_UID = "O214ToMJHfc2T2q2EiXaMnCNUXM2";
 const DRIVER_UID = "nSqnxgkqh6WCIDvAFz01pqHA7nd2";
 const DRIVER_EMAIL = "drivers@bisarcisty-ua.com";
 const translations = {
 it:{
+refreshCargo:"Aggiorna elenco",stats:"Visite di oggi (UTC)",entries:"Accessi ospiti",browsers:"Browser",noVisits:"Nessun dato per oggi",statsUnavailable:"Statistiche non disponibili. Verifica le regole Firebase.",
+showPhotos:"Mostra foto",retryPhotos:"Riprova a caricare le foto",cached:"Dati salvati sul dispositivo",retry:"Riprova",
 accessTitle:"ACCESSO",
 accessSubtitle:"Seleziona il tuo profilo",
 adminRole:"AMMINISTRATORE",
@@ -708,6 +715,8 @@ photoLimit:"Massimo 4 foto per carico.",photoError:"Impossibile elaborare la fot
 cargoSaveButton:"SALVA CARICO",equipmentRequired:"Seleziona Forbice o Bigon.",authorRequired:"Inserisci il nome dell'autista.",photoRequired:"Aggiungi almeno una foto.",cargoSaved:"Carico salvato correttamente.",cargoDeleted:"Carico eliminato.",confirmCargoDelete:"Vuoi davvero eliminare questo carico?",noCargo:"Nessun carico disponibile."
 },
 ua:{
+refreshCargo:"Оновити список",stats:"Відвідування сьогодні (UTC)",entries:"Гостьові входи",browsers:"Браузери",noVisits:"За сьогодні ще немає даних",statsUnavailable:"Статистика недоступна. Перевір правила Firebase.",
+showPhotos:"Показати фото",retryPhotos:"Завантажити фото ще раз",cached:"Збережені на пристрої дані",retry:"Повторити",
 accessTitle:"ВХІД",
 accessSubtitle:"Виберіть свій профіль",
 adminRole:"АДМІНІСТРАТОР",
@@ -828,22 +837,160 @@ function setLang(lang){
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder)});
   ['loginMessage','ownerMessage','formMessage','cargoMessage'].forEach(id=>{if($(id).dataset.key)$(id).textContent=t($(id).dataset.key)});
+  $('statsOutput').textContent='';
   if(currentRole)$('welcomeText').textContent=welcomeText();
   if(currentSection){$('sectionHeading').textContent=sectionTitle(currentSection);$('roleLabel').textContent=roleText();renderLocations()}
   updateCoordinateStatus();renderAddressResults();renderPhotoPreviews();
 }
 function isOwner(){return currentRole==='owner'&&auth.currentUser?.uid===OWNER_UID}
 function isAdmin(){return isOwner()||(currentRole==='admin'&&auth.currentUser?.uid===DRIVER_UID)}
+let generation=0,fromCache=false;
+function stopDatabase(){
+  generation++;
+  unsubscribe?.();unsubscribe=null;
+  locations=[];databaseLoading=true;databaseError=false;
+  $('locationsList').replaceChildren();
+}
+function showRows(rows,cached=false){
+  fromCache=cached;
+  locations=rows.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  databaseLoading=false;databaseError=false;renderLocations();
+}
 function startDatabase(){
-  if(unsubscribe)unsubscribe();databaseLoading=true;databaseError=false;
-  unsubscribe=onSnapshot(collection(db,'locations'),snapshot=>{
-    locations=snapshot.docs.map(item=>({...item.data(),id:item.id}));
-    locations.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-    databaseLoading=false;databaseError=false;renderLocations();
-  },error=>{console.error(error);databaseLoading=false;databaseError=true;renderLocations()});
+  stopDatabase();
+  const version=generation,section=currentSection;
+  renderLocations();
+  function fail(error){
+    if(version!==generation)return;
+    console.error(error);databaseLoading=false;databaseError=true;renderLocations();
+  }
+  if(section==='carico'){
+    const controller=new AbortController();
+    unsubscribe=()=>controller.abort();
+    loadCargoIndex(controller).then(rows=>{
+      if(version!==generation)return;
+      writeStorage('bisarcisty.cargo.v1',JSON.stringify(rows));
+      showRows(rows);
+    }).catch(error=>{
+      if(version!==generation)return;
+      const cached=cachedCargo();
+      if(cached&&error.message!=='forbidden'){showRows(cached,true)}
+      else fail(error);
+    });
+    return;
+  }
+  const selected=query(collection(db,'locations'),where('type','==',section));
+  unsubscribe=onSnapshot(selected,{includeMetadataChanges:true},snapshot=>{
+    if(version!==generation)return;
+    if(snapshot.metadata.fromCache&&snapshot.empty&&databaseLoading){
+      if(navigator.onLine)return
+      databaseLoading=false;databaseError=true;renderLocations();return;
+    }
+    showRows(snapshot.docs.map(item=>({...item.data(),id:item.id})),snapshot.metadata.fromCache);
+  },fail);
+}
+function cachedCargo(){
+  try{
+    const rows=JSON.parse(readStorage('bisarcisty.cargo.v1'));
+    if(Array.isArray(rows)&&rows.every(r=>r?.type==='carico'&&typeof r.id==='string'&&!r.id.includes('/')))return rows;
+  }catch{}
+  return null;
+}
+// Projection avoids transferring the embedded base64 photos. Keep existing documents intact.
+async function loadCargoIndex(controller){
+  const fields=['type','equipment','author','description','createdAt','updatedAt'];
+  const structuredQuery={
+    from:[{collectionId:'locations'}],
+    select:{fields:fields.map(fieldPath=>({fieldPath}))},
+    where:{fieldFilter:{field:{fieldPath:'type'},op:'EQUAL',value:{stringValue:'carico'}}}
+  };
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const headers={'Content-Type':'application/json'};
+    if(auth.currentUser)headers.Authorization='Bearer '+await auth.currentUser.getIdToken();
+    const res=await fetch('https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+'/databases/(default)/documents:runQuery',{
+      method:'POST',headers,body:JSON.stringify({structuredQuery}),signal:controller.signal
+    });
+    if(!res.ok)throw Error([401,403].includes(res.status)?'forbidden':'Firestore '+res.status);
+    const results=await res.json();
+    if(results.some(r=>r.error))throw Error('Firestore query failed');
+    return results.filter(r=>r.document).map(({document:d})=>{
+      const f=d.fields;
+      return {id:d.name.split('/').pop(),type:'carico',equipment:f.equipment?.stringValue||'',
+        author:f.author?.stringValue||'',description:f.description?.stringValue||'',
+        createdAt:{seconds:Date.parse(f.createdAt?.timestampValue)/1000||0},
+        updatedMillis:Date.parse(f.updatedAt?.timestampValue)||0};
+    });
+  }finally{clearTimeout(timer)}
+}
+function showCacheNotice(){
+  const note=document.createElement('p');note.className='subtitle';note.textContent=t('cached');
+  $('locationsList').prepend(note);
+}
+async function loadCargo(item,editing=false){
+  const ref=doc(db,'locations',item.id);
+  if(!editing&&item.updatedMillis){
+    const cached=await getDocFromCache(ref).catch(()=>null);
+    if(cached?.exists()&&cached.data().type==='carico'&&Math.floor(cached.data().updatedAt?.toMillis?.())===item.updatedMillis)return {...cached.data(),id:item.id};
+  }
+  const snap=await getDocFromServer(ref);
+  if(!snap.exists()||snap.data().type!=='carico')throw Error('Missing cargo');
+  return {...snap.data(),id:item.id};
+}
+function addGallery(card,item){
+  const button=document.createElement('button'),grid=document.createElement('div');
+  button.type='button';button.className='secondary';button.textContent=t('showPhotos');
+  grid.className='photo-grid';grid.hidden=true;
+  button.onclick=async()=>{
+    button.disabled=true;button.textContent=t('loading');
+    try{
+      const data=await loadCargo(item);
+      if(!card.isConnected)return;
+      const photos=getPhotos(data);
+      if(!photos.length)throw Error('Missing photos');
+      grid.replaceChildren(...photos.map(createPhotoButton));grid.hidden=false;button.remove();
+    }catch{button.disabled=false;button.textContent=t('retryPhotos')}
+  };
+  card.append(button,grid);
+}
+async function editFullCargo(item){
+  if(!isAdmin()||busy||photoBusy)return;
+  const version=generation;
+  photoBusy=true;refreshControls();
+  try{
+    const full=await loadCargo(item,true);
+    photoBusy=false;
+    if(version===generation&&isAdmin())editCargo(full);
+  }catch{showMessage('cargoMessage','databaseError')}
+  finally{photoBusy=false;refreshControls()}
+}
+// Aggregate guest entries per UTC day. No visitor IDs or addresses in the counter.
+// Enable only after deploying the restricted dailyVisits rules.
+const visitStatsEnabled=false;
+function statsDay(){return Math.floor(Date.now()/86400000)}
+function recordVisit(){
+  const day=String(statsDay()),key='bisarcisty.lastVisitUTC';
+  const previous=readStorage(key);
+  writeStorage(key,day);
+  setDoc(doc(db,'dailyVisits',day),{
+    entries:increment(1),browsers:increment(previous===day?0:1)
+  },{merge:true}).catch(()=>{
+    if(previous!==day&&readStorage(key)===day)writeStorage(key,previous||'');
+  });
+}
+async function readStats(){
+  if(!isOwner())return;
+  const output=$('statsOutput');
+  output.textContent=t('loading');
+  try{
+    const snap=await getDocFromServer(doc(db,'dailyVisits',String(statsDay())));
+    if(!isOwner())return;
+    const values=snap.data();
+    output.textContent=values?t('entries')+' '+values.entries+' · '+t('browsers')+' ≈ '+values.browsers:t('noVisits');
+  }catch{output.textContent=t('statsUnavailable')}
 }
 function showLogin(){
-  if(unsubscribe){unsubscribe();unsubscribe=null}locations=[];currentRole=null;currentSection=null;
+  stopDatabase();$('visitStats').classList.add('hidden');$('statsOutput').textContent='';currentRole=null;currentSection=null;
   ['loadingScreen','homeScreen','contentScreen','passwordArea','ownerModal'].forEach(id=>$(id).classList.add('hidden'));
   $('loginScreen').classList.remove('hidden');$('ownerLock').classList.remove('hidden');
   $('adminPassword').value='';$('ownerPassword').value='';$('searchInput').value='';closePhoto();clearForm();
@@ -886,14 +1033,16 @@ function enterApp(){
   currentSection=null;
   ['loadingScreen','loginScreen','contentScreen','passwordArea','ownerModal','ownerLock'].forEach(id=>$(id).classList.add('hidden'));
   $('homeScreen').classList.remove('hidden');$('welcomeText').textContent=welcomeText();
-  $('adminPassword').value='';$('ownerPassword').value='';showMessage('loginMessage','');showMessage('ownerMessage','');clearForm();startDatabase();
+  $('adminPassword').value='';$('ownerPassword').value='';showMessage('loginMessage','');showMessage('ownerMessage','');clearForm();stopDatabase();
+  $('visitStats').classList.toggle('hidden',!visitStatsEnabled||!isOwner());
+  if(visitStatsEnabled&&currentRole==='guest')recordVisit();
 }
 async function logout(){
   if(busy||loginBusy||photoBusy)return;loginBusy=true;
   try{await signOut(auth);showLogin()}catch(error){console.error(error);alert(t('databaseError'))}finally{loginBusy=false}
 }
 function goHome(){
-  if(busy||photoBusy)return;clearForm();closePhoto();currentSection=null;
+  if(busy||photoBusy)return;clearForm();closePhoto();stopDatabase();currentSection=null;
   $('contentScreen').classList.add('hidden');$('homeScreen').classList.remove('hidden');
 }
 function openSectionLed(button,section){
@@ -907,12 +1056,13 @@ function openSection(section){
   $('homeScreen').classList.add('hidden');$('contentScreen').classList.remove('hidden');
   $('sectionHeading').textContent=sectionTitle(section);$('roleLabel').textContent=roleText();
   const cargo=section==='carico';
+  $('refreshCargo').classList.toggle('hidden',!cargo);
   $('addArea').classList.toggle('hidden',!isAdmin()||cargo);
   $('cargoArea').classList.toggle('hidden',!isAdmin()||!cargo);
   $('businessFields').classList.toggle('hidden',section==='parking');
   setTextKey('searchLabel',cargo?'cargoSearchLabel':'searchLabel');
   $('searchInput').dataset.i18nPlaceholder=cargo?'cargoSearchPlaceholder':'searchPlaceholder';
-  $('searchInput').placeholder=t($('searchInput').dataset.i18nPlaceholder);$('searchInput').value='';clearForm();renderLocations();
+  $('searchInput').placeholder=t($('searchInput').dataset.i18nPlaceholder);$('searchInput').value='';clearForm();startDatabase();
 }
 function refreshControls(){
   $('saveButton').disabled=busy||pendingLocation;
@@ -1110,7 +1260,7 @@ async function deleteLocation(id){
   const cargo=currentSection==='carico',message=cargo?'cargoMessage':'formMessage';
   if(!confirm(t(cargo?'confirmCargoDelete':'confirmDelete')))return;
   busy=true;refreshControls();
-  try{await deleteDoc(doc(db,'locations',id));busy=false;if(editingId===id)clearForm();showMessage(message,cargo?'cargoDeleted':'deleted')}
+  try{await deleteDoc(doc(db,'locations',id));busy=false;if(editingId===id)clearForm();showMessage(message,cargo?'cargoDeleted':'deleted');if(cargo){writeStorage('bisarcisty.cargo.v1','');startDatabase()}}
   catch(error){console.error(error);showMessage(message,'databaseError')}
   finally{busy=false;refreshControls()}
 }
@@ -1126,7 +1276,11 @@ function makeInfo(label,value){
 function showEmpty(key){const empty=document.createElement('div');empty.className='panel empty';empty.textContent=t(key);$('locationsList').appendChild(empty)}
 function renderLocations(){
   if(!currentSection)return;const list=$('locationsList');list.innerHTML='';
-  if(databaseLoading){showEmpty('loading');return}if(databaseError){showEmpty('databaseError');return}
+  if(databaseLoading){showEmpty('loading');return}if(databaseError){
+    showEmpty('databaseError');
+    const retry=document.createElement('button');retry.className='secondary';retry.textContent=t('retry');retry.onclick=startDatabase;list.append(retry);return
+  }
+  if(fromCache)showCacheNotice();
   const search=$('searchInput').value.trim().toLocaleLowerCase();
   const filtered=locations.filter(item=>{
     if(item.type!==currentSection)return false;if(!search)return true;
@@ -1217,7 +1371,7 @@ async function saveCargo(){
     if(editingId){const changes={};for(const key of ['equipment','author','description','photos']){if(JSON.stringify(data[key])!==JSON.stringify(editingOriginal[key]))changes[key]=data[key]}
       if(Object.keys(changes).length)await updateDoc(doc(db,'locations',editingId),{...changes,updatedAt:serverTimestamp()});
     }else{await addDoc(collection(db,'locations'),{...data,createdAt:serverTimestamp(),updatedAt:serverTimestamp()})}
-    busy=false;clearForm();showMessage('cargoMessage','cargoSaved');
+    busy=false;clearForm();showMessage('cargoMessage','cargoSaved');writeStorage('bisarcisty.cargo.v1','');startDatabase();
   }catch(error){console.error(error);showMessage('cargoMessage','databaseError')}
   finally{busy=false;refreshControls();renderPhotoPreviews()}
 }
@@ -1232,9 +1386,12 @@ function renderCargoCard(item){
   const name=document.createElement('div');name.className='location-name';name.textContent=item.equipment||t('cargoTitle');card.appendChild(name);
   const author=document.createElement('div');author.className='location-city';author.textContent=t('authorLabel')+': '+String(item.author||'');card.appendChild(author);
   if(item.description){const info=document.createElement('div');info.className='location-info';info.appendChild(makeInfo(t('descriptionInfo'),item.description));card.appendChild(info)}
-  const photos=getPhotos(item);if(photos.length){const grid=document.createElement('div');grid.className='photo-grid';photos.forEach(src=>grid.appendChild(createPhotoButton(src)));card.appendChild(grid)}
-  if(isAdmin()){const buttons=document.createElement('div');buttons.className='location-buttons';appendAdminButtons(buttons,item,editCargo);card.appendChild(buttons)}return card;
+  addGallery(card,item);
+  if(isAdmin()){const buttons=document.createElement('div');buttons.className='location-buttons';appendAdminButtons(buttons,item,editFullCargo);card.appendChild(buttons)}return card;
 }
+$('refreshCargo').onclick=()=>{if(currentSection==='carico'&&!busy&&!photoBusy&&!databaseLoading)startDatabase()};
+$('readStats').onclick=readStats;
+window.addEventListener('online',()=>{if(currentSection&&!busy&&!photoBusy)startDatabase()});
 Object.assign(window,{setLang,chooseRole,loginAdmin,openOwnerLogin,closeOwnerLogin,loginOwner,logout,goHome,openSection,openSectionLed,renderLocations,addLocation,clearForm,getCurrentLocation,setMethod,searchAddress,setEquipment,addPhotos,saveCargo,closePhoto});
 $('adminPassword').addEventListener('keydown',event=>{if(event.key==='Enter')loginAdmin()});
 $('ownerPassword').addEventListener('keydown',event=>{if(event.key==='Enter')loginOwner()});
