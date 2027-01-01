@@ -323,6 +323,44 @@ input:focus,textarea:focus {border-color:var(--cyan)}
 </style>
 </head>
 <body>
+<script>
+(()=>{
+ const root=document.createElement('div');
+ const shadow=root.attachShadow({mode:'closed'});
+ let ua=false;
+ try{ua=localStorage.getItem('bisarcistyLanguage')==='ua'}catch{}
+ shadow.innerHTML=`<style>
+ :host{position:fixed;inset:0;z-index:2147483646;background:#01040a;display:block;transition:opacity .13s}
+ video{width:100%;height:100%;object-fit:contain;display:block}
+ footer{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;left:5%;right:5%}
+ button{background:#102039e6;color:#eef8ff;border:1px solid #496385;border-radius:26px;font:600 15px system-ui;min-height:46px;padding:0 16px;cursor:pointer}
+ </style><video playsinline webkit-playsinline preload="auto" src="./bisarcisty-start-v1.mp4"></video><footer><button hidden></button><button></button></footer>`;
+ const video=shadow.querySelector('video'),[sound,skip]=shadow.querySelectorAll('button');
+ skip.textContent=ua?'Пропустити ›':'Salta ›';
+ sound.textContent=ua?'🔊 Зі звуком':'🔊 Attiva audio';
+ let done=false;
+ const deadline=setTimeout(close,9000);
+ function close(){
+   if(done)return;
+   done=true;clearTimeout(deadline);video.pause();root.style.opacity='0';
+   setTimeout(()=>root.remove(),150);
+ }
+ video.onended=video.onerror=close;
+ function enable(){
+   if(done)return;
+   video.muted=false;
+   video.play().then(()=>sound.hidden=true).catch(()=>{sound.hidden=false;video.muted=true;video.play().catch(close)});
+ }
+ sound.onclick=e=>{e.stopPropagation();enable()};
+ shadow.addEventListener('click',close);
+ document.body.append(root);
+ video.play().catch(()=>{
+   if(done)return;
+   video.muted=true;sound.hidden=false;
+   video.play().catch(()=>{if(!done)sound.hidden=false});
+ });
+})();
+</script>
 <header class="topbar">
   <div class="logo">BISARCISTY <span>UA</span><span class="holiday-hat" aria-hidden="true"><i></i></span></div>
   <div class="languages">
