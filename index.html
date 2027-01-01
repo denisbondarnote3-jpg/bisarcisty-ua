@@ -325,28 +325,81 @@ input:focus,textarea:focus {border-color:var(--cyan)}
 <body>
 <script>
 (()=>{
- const root=document.createElement('div');
- const shadow=root.attachShadow({mode:'closed'});
- shadow.innerHTML=`<style>
- :host{position:fixed;inset:0;z-index:2147483646;background:#01040a;display:block;touch-action:manipulation;cursor:pointer}
- video{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
- </style><video playsinline webkit-playsinline preload="auto" disablepictureinpicture src="./bisarcisty-start-v1.mp4"></video>`;
- const video=shadow.querySelector('video');
- let done=false;
- const deadline=setTimeout(close,9000);
- function close(){
-   if(done)return;
-   done=true;clearTimeout(deadline);video.pause();root.remove();
+const root=document.createElement('div'),shadow=root.attachShadow({mode:'closed'});
+shadow.innerHTML=`<style>:host{position:fixed;inset:0;z-index:2147483646;background:#01040a;display:block;touch-action:manipulation;cursor:pointer}video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}</style><video playsinline webkit-playsinline disablepictureinpicture preload="auto" src="./bisarcisty-start-v1.mp4"></video>`;
+const video=shadow.querySelector('video');
+let done=false,drawing=false,raf,watch;
+function close(){
+ if(done)return;
+ done=true;clearTimeout(deadline);clearTimeout(watch);cancelAnimationFrame(raf);video.pause();root.remove();
+}
+const deadline=setTimeout(close,8500);
+root.addEventListener('click',e=>{e.stopPropagation();close()});
+document.body.append(root);
+function draw(){
+ if(done||drawing)return;
+ drawing=true;
+ const canvas=document.createElement('canvas');
+ canvas.width=900;canvas.height=1600;shadow.append(canvas);
+ 
+let C=canvas,c=C.getContext('2d'),B='#249aff',Y='#ffcc22',W='#ecfaff',D='#040d1d',seed=21,R=()=> (seed=seed*16807%2147483647)/2147483647,S=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+function path(d,col,w=2,f){let p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}c.strokeStyle=col;c.lineWidth=w;c.stroke(p)}
+function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function halo(x,y,r,h,k){c.save();c.translate(x,y);c.scale(r,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,k);g.addColorStop(1,k+'00');box(-1,-1,2,2,g);c.restore()}
+function wheel(x,y,r,col,a=0){c.save();c.translate(x,y);c.rotate(a);for(let z of [1,.62,.22]){c.beginPath();c.arc(0,0,r*z,0,7);c.fillStyle=z<.3?W:D;c.fill();c.strokeStyle=col;c.lineWidth=1.6;c.stroke()}for(let j=0;j<7;j++){c.rotate(.898);box(0,r*.3,1.8,r*.22,W)}c.restore()}
+function car(x,y,k,flip){c.save();c.translate(x,y);if(flip){c.translate(166,0);c.scale(-1,1)}
+path('M2 -9L4 -33L15 -36L30 -58Q53 -63 89 -59L122 -39L153 -33L164 -23L165 -8H145Q132 -41 115 -8H53Q38 -41 24 -8Z',k,2.4,'#0b2138')
+path('M23 -38L35 -54H84L113 -38Z M61 -54V-38M60 -34V-14M112 -35L108 -14M7 -29L135 -30',k,1.4)
+box(144,-28,16,4,W);box(4,-30,8,4,'#ff5533');wheel(38,-13,12,k);wheel(130,-13,12,k);c.restore()}
+function rig(a){
+for(let i=0;i<4;i++)car(67+i*184,756,B,i%2)
+for(let i=0;i<3;i++)car(53+i*180,860,Y,i%2)
+path('M42 756H825M44 764H819M48 755L38 871H626M50 861H603L633 766M256 765L232 860M432 765L408 860',B,5)
+path('M42 866H788V894H37Z',Y,3,D)
+path('M646 771H779Q800 771 803 791L815 849V903H771Q738 841 705 902H646Z',B,4,'#08213d')
+path('M685 790H796L805 835H713L685 819Z',W,2,'#17426a')
+path('M765 791L771 833M679 785V881H699M783 842H816M782 850H816M782 858H816M652 780V896',B,3)
+for(let x of [115,177,518,579,738])wheel(x,904,29,B,a)
+for(let x=51;x<670;x+=81)box(x,876,24,4,Y)
+box(786,876,30,7,W);box(36,874,8,11,'#ff4122')
+}
+function title(){c.save();c.translate(450,830);c.transform(1,0,-.14,1,0,0);c.font='bold 147px "Barlow Condensed",Arial,sans-serif';let w=c.measureText('BISARCISTY').width,u=c.measureText('UA').width;c.scale(765/(w+u+22),1);let x=-(w+u+22)/2;c.fillStyle=W;c.fillText('BISARCISTY',x,0);c.fillStyle=Y;c.fillText('UA',x+w+22,0);box(x,22,w,5,B);box(x+w+22,22,u,5,Y);c.restore()}
+function sample(fn){c.clearRect(0,0,900,1600);fn(0);let pix=c.getImageData(0,620,900,350).data,ps=[];for(let i=0;i<pix.length;i+=4)if(pix[i+3]>95&&pix[i+1]>80&&R()<.075)ps.push([i/4%900,620+Math.floor(i/3600),pix[i+2]<100?Y:B,R(),R(),R()]);return ps}
+let truck=sample(rig),logo=sample(title),dust=Array.from({length:650},()=>[R()*900,R()*1600,R()])
+function frame(t){
+box(0,0,900,1600,'#01040a');c.globalAlpha=S(t*2);halo(450,820,705,600,'#092344')
+for(let [x,y,z] of dust){c.globalAlpha=z*.47*S(t*2);box((x+z*t*12)%900,y,z*2,z*2,B)}
+c.globalAlpha=1
+let v=S((t-.35)*10)*(1-S((t-1.08)*3)),dx=1150*Math.max(0,t-2.67)**2
+c.save();c.globalAlpha=v;for(let x of [199,701]){halo(x,825,230,174,B);halo(x,830,440,9,W);halo(x,830,95,34,W);box(x-52,822,104,8,W);box(x+(x<450?-52:44),826,8,26,W)}c.restore()
+function particles(ps,at,end,off){
+for(let [x,y,k,a,b,z] of ps){let p=S((t-at-z*.37)/(end-at)),q=1-p;if(!p||t>end+.59)continue;let X=x+off+q*(at>2?850*a:900*(a-.5)),H=y+q*((b-.5)*(at>2?360:1360)+100*Math.sin(a*7+t*4));c.globalAlpha=S(p*5)*(1-S((t-end-.14)*2.5))*(.4+.6*a);box(X,H,2+q*(at>2?36:4),1.3+b*2,k)}c.globalAlpha=1}
+particles(truck,.78,1.98,dx)
+c.save();c.translate(dx,0);c.globalAlpha=S((t-1.68)*2);halo(435,936,465,9,B);halo(810,879,210,29,B);rig(dx/29);halo(817,880,81,9,W);c.restore()
+for(let i=0;i<40;i++){let p=S((t-2.72-i*.009)/.69);c.globalAlpha=p*(1-S((t-3.59-i*.007)*2));box(0,756+i*4.4,Math.min(900,dx+35),i%4?1:3,i<20?B:Y)}
+c.globalAlpha=1;particles(logo,3.15,4.19,0)
+c.globalAlpha=S((t-3.98)*2.3);title();c.globalAlpha=Math.exp(-((t-4.47)**2)/.024)*.82;halo(450,848,540,36,W);c.globalAlpha=1
+}
+ const start=performance.now();
+ function tick(){
+ if(done)return;
+ const t=(performance.now()-start)/1000;
+ if(t>=6)return close();
+ frame(t);raf=requestAnimationFrame(tick);
  }
- video.onended=video.onerror=close;
- root.addEventListener('click',e=>{e.stopPropagation();close()});
- document.body.append(root);
- video.muted=false;
- video.play().catch(()=>{
-   if(done)return;
-   video.muted=true;
-   video.play().catch(close);
- });
+ tick();
+}
+video.onended=()=>{if(!drawing)close()};
+video.onerror=draw;
+video.muted=false;
+const android=/Android/i.test(navigator.userAgent);
+if(android)draw();
+watch=setTimeout(()=>{if(!done&&!drawing&&video.currentTime<.05)draw()},1100);
+video.play().catch(()=>{
+ if(done||drawing)return;
+ video.muted=true;
+ video.play().catch(draw);
+});
 })();
 </script>
 <header class="topbar">
